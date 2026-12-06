@@ -99,6 +99,17 @@ export const gifts: Gift[] = [
     icon: "cloud",
   },
   {
+    id: "matelas-langer-twistshake",
+    category: "Chambre",
+    title: "Matelas à langer",
+    description: "Rembourré et déperlant, coloris Mocha, par Twistshake.",
+    price: 64.99,
+    merchant: "Twistshake",
+    url: "https://twistshake.com/fr/p/twistshake-changing-mat-faded-mocha",
+    image: "https://products.twistshake.com/images/2572_8dcb53e5f5-mocha_changing-original.jpg",
+    icon: "bed",
+  },
+  {
     id: "mouche-bebe",
     category: "Soins",
     title: "Mouche-bébé électrique",
