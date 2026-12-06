@@ -19,6 +19,7 @@ Poussez sur GitHub : Amplify redéploie automatiquement.
 
 ## Pronostics
 
+- Page d'annonce sans la liste, avec seulement le quiz : `https://<domaine>/pronostics`.
 - Bouton « Faire mon pronostic » sur l'accueil : prénom, nom, fille ou garçon, poids (kg) et taille (cm).
 - Ajouter une question : `amplify/functions/shared/pronos-questions.ts` (partagé par le site et le serveur).
 - Anti-robot côté serveur (`submit-prono`) : champ piège invisible + au moins 3 secondes de remplissage.

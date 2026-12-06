@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && mkdir -p dist/la-famille && cp dist/index.html dist/la-famille/index.html",
+    "build": "tsc -b && vite build && mkdir -p dist/la-famille && cp dist/index.html dist/la-famille/index.html && mkdir -p dist/pronostics && cp dist/index.html dist/pronostics/index.html",
     "preview": "vite preview"
   },
   "dependencies": {

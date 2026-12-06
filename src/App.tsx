@@ -6,7 +6,6 @@ import { GiftCard } from "./components/GiftCard";
 import { OfferModal } from "./components/OfferModal";
 import { PronoModal } from "./components/PronoModal";
 import { Icon } from "./components/Icon";
-import { Admin } from "./components/Admin";
 
 const GoldBorder = () => <div className="mx-auto my-14 w-[90%] max-w-5xl border-b-4 border-gold" />;
 
@@ -65,8 +64,6 @@ export default function App() {
     }
     await refresh();
   };
-
-  if (window.location.pathname.replace(/\/+$/, "") === "/la-famille") return <Admin />;
 
   const days = config.dueDate ? daysUntil(config.dueDate) : null;
 
