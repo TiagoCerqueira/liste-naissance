@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
+import { parseAnswer, pronoQuestions, type PronoAnswers } from "../../amplify/functions/shared/pronos-questions";
 import { submitProno } from "../store";
 import { Icon } from "./Icon";
 
@@ -24,15 +24,19 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const missing = pronoQuestions.find((q) => !answers[q.id]);
-    if (missing) {
-      setError(`Choisissez une réponse : ${missing.label}`);
-      return;
+    const parsed: PronoAnswers = {};
+    for (const q of pronoQuestions) {
+      const v = parseAnswer(q, answers[q.id]);
+      if (v === null) {
+        setError(q.kind === "number" ? `${q.label} : entre ${String(q.min).replace(".", ",")} et ${q.max} ${q.unit}` : `Choisissez une réponse : ${q.label}`);
+        return;
+      }
+      parsed[q.id] = v;
     }
     setState("sending");
     setError("");
     try {
-      await submitProno({ firstName: firstName.trim(), lastName: lastName.trim(), answers, website, elapsedMs: Date.now() - started.current });
+      await submitProno({ firstName: firstName.trim(), lastName: lastName.trim(), answers: parsed, website, elapsedMs: Date.now() - started.current });
       setState("done");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue.");
@@ -90,7 +94,22 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
               className="absolute -left-[9999px] h-0 w-0 opacity-0"
             />
 
-            {pronoQuestions.map((q) => (
+            {pronoQuestions.map((q) =>
+              q.kind === "number" ? (
+                <label key={q.id} className="block">
+                  <span className="text-sm font-medium">{q.label}</span>
+                  <div className="relative mt-1">
+                    <input
+                      inputMode="decimal"
+                      value={answers[q.id] ?? ""}
+                      onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value.replace(/[^\d.,]/g, "") }))}
+                      placeholder={q.placeholder}
+                      className="w-full rounded-xl border border-gold/50 bg-white px-4 py-3 pr-14 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                    />
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-taupe">{q.unit}</span>
+                  </div>
+                </label>
+              ) : (
               <fieldset key={q.id}>
                 <legend className="text-sm font-medium">{q.label}</legend>
                 <div className="mt-2 grid grid-cols-2 gap-3">
@@ -110,7 +129,8 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
                   })}
                 </div>
               </fieldset>
-            ))}
+              ),
+            )}
 
             {error && <p className="text-sm text-red-600">{error}</p>}
 

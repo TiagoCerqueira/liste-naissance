@@ -19,7 +19,7 @@ Poussez sur GitHub : Amplify redéploie automatiquement.
 
 ## Pronostics
 
-- Bouton « Faire mon pronostic » sur l'accueil : prénom, nom et réponses (au départ : fille ou garçon).
+- Bouton « Faire mon pronostic » sur l'accueil : prénom, nom, fille ou garçon, poids (kg) et taille (cm).
 - Ajouter une question : `amplify/functions/shared/pronos-questions.ts` (partagé par le site et le serveur).
 - Anti-robot côté serveur (`submit-prono`) : champ piège invisible + au moins 3 secondes de remplissage.
 - Les réponses sont dans une table DynamoDB dédiée, lisible uniquement via l'espace parents (`admin-pronos`, avec le code), où l'on peut aussi supprimer un pronostic.

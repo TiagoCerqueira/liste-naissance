@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
-import { pronoQuestions } from "../shared/pronos-questions";
+import { parseAnswer, pronoQuestions, type PronoAnswers } from "../shared/pronos-questions";
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
@@ -33,10 +33,12 @@ export const handler = async (event: Args): Promise<boolean> => {
   } catch {
     throw new Error("Réponses invalides");
   }
-  const answers: Record<string, string> = {};
+  const answers: PronoAnswers = {};
   for (const q of pronoQuestions) {
-    const v = raw?.[q.id];
-    if (typeof v !== "string" || !q.options.some((o) => o.value === v)) throw new Error(`Réponse manquante : ${q.label}`);
+    const v = parseAnswer(q, raw?.[q.id]);
+    if (v === null) {
+      throw new Error(q.kind === "number" ? `${q.label} : entre ${q.min} et ${q.max} ${q.unit}` : `Réponse manquante : ${q.label}`);
+    }
     answers[q.id] = v;
   }
 

@@ -73,11 +73,13 @@ export async function adminCancel(code: string, giftId: string): Promise<void> {
 
 // ---------- Pronostics ----------
 
+import type { PronoAnswers } from "../amplify/functions/shared/pronos-questions";
+
 export type Prono = {
   id: string;
   firstName: string;
   lastName: string;
-  answers: Record<string, string>;
+  answers: PronoAnswers;
   createdAt: string;
 };
 
@@ -88,7 +90,7 @@ const readPronos = (): Prono[] => JSON.parse(localStorage.getItem(LS_PRONOS) || 
 export async function submitProno(p: {
   firstName: string;
   lastName: string;
-  answers: Record<string, string>;
+  answers: PronoAnswers;
   website: string;
   elapsedMs: number;
 }): Promise<void> {

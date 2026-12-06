@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { gifts } from "../gifts";
 import { adminCancel, adminList, adminPronos, type Offrande, type Prono } from "../store";
-import { pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
+import { formatAnswer, pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
 
 const SESSION_KEY = "liste-naissance-admin";
 
@@ -161,6 +161,31 @@ export function Admin() {
 
       <h2 className="mt-14 font-script text-5xl text-gold-dark">Les pronostics</h2>
       {pronoQuestions.map((q) => {
+        if (q.kind === "number") {
+          const vals = pronos.map((p) => Number(p.answers?.[q.id])).filter((n) => Number.isFinite(n));
+          const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null;
+          return (
+            <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
+              <p className="font-medium">{q.label}</p>
+              {vals.length ? (
+                <div className="mt-3 grid grid-cols-3 gap-3 text-center">
+                  {[
+                    ["Moyenne", avg],
+                    ["Plus petit", Math.min(...vals)],
+                    ["Plus grand", Math.max(...vals)],
+                  ].map(([l, v]) => (
+                    <div key={l as string} className="rounded-xl bg-sand/60 p-3">
+                      <p className="text-xs uppercase tracking-[0.15em] text-taupe">{l}</p>
+                      <p className="mt-1 text-lg font-medium text-gold-dark">{formatAnswer(q, v)}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-taupe">Pas encore de réponse.</p>
+              )}
+            </div>
+          );
+        }
         const total = pronos.filter((p) => p.answers?.[q.id]).length;
         return (
           <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
@@ -193,7 +218,7 @@ export function Admin() {
               <th className="p-3">Date</th>
               <th className="p-3">Qui</th>
               {pronoQuestions.map((q) => (
-                <th key={q.id} className="p-3">{q.label}</th>
+                <th key={q.id} className="p-3">{q.short ?? q.label}</th>
               ))}
               <th className="p-3" />
             </tr>
@@ -205,10 +230,9 @@ export function Admin() {
                 <tr key={p.id} className="border-t border-gold/20">
                   <td className="whitespace-nowrap p-3 text-taupe">{new Date(p.createdAt).toLocaleDateString("fr-FR")}</td>
                   <td className="p-3 font-medium">{p.firstName} {p.lastName}</td>
-                  {pronoQuestions.map((q) => {
-                    const o = q.options.find((x) => x.value === p.answers?.[q.id]);
-                    return <td key={q.id} className="p-3">{o ? `${o.emoji ?? ""} ${o.label}` : "–"}</td>;
-                  })}
+                  {pronoQuestions.map((q) => (
+                    <td key={q.id} className="whitespace-nowrap p-3">{formatAnswer(q, p.answers?.[q.id])}</td>
+                  ))}
                   <td className="whitespace-nowrap p-3 text-right">
                     {confirmProno === p.id ? (
                       <span className="inline-flex gap-2">
