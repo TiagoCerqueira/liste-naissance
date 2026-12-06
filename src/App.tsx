@@ -64,7 +64,7 @@ export default function App() {
     await refresh();
   };
 
-  if (window.location.pathname.replace(/\/+$/, "") === "/le-nid") return <Admin />;
+  if (window.location.pathname.replace(/\/+$/, "") === "/la-famille") return <Admin />;
 
   const days = config.dueDate ? daysUntil(config.dueDate) : null;
 
