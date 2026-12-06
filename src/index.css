@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Parisienne"; src: url("/fonts/Parisienne-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Mokoko"; src: url("/fonts/MokokoLt.otf") format("opentype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Mokoko"; src: url("/fonts/MokokoRg.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Mokoko"; src: url("/fonts/MokokoMd.otf") format("opentype"); font-weight: 500; font-display: swap; }
+
+@theme {
+  --color-gold: #E1B776;
+  --color-gold-dark: #b98f4f;
+  --color-cream: #fefaf2;
+  --color-sand: #f6ecd9;
+  --color-taupe: #AA9A93;
+  --color-ink: #5b4d47;
+  --font-script: "Parisienne", cursive;
+  --font-sans: "Mokoko", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade-up: fadeUp 700ms ease-out both;
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-cream text-ink font-sans font-light antialiased; }
+::selection { background: var(--color-gold); color: white; }

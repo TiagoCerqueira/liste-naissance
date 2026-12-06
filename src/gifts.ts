@@ -1,0 +1,127 @@
+export type Gift = {
+  id: string;
+  category: string;
+  title: string;
+  description?: string;
+  details?: string[];
+  price: number;
+  merchant: string;
+  url: string;
+  extraLinks?: { label: string; url: string }[];
+  image?: string;
+  icon: string;
+  /** true : cadeau à plusieurs, chacun participe du montant qu'il veut */
+  shared?: boolean;
+  note?: string;
+};
+
+/** Contenu repris de la note « Baby is coming ». Prix indicatifs relevés le 6 décembre 2026. */
+export const gifts: Gift[] = [
+  {
+    id: "poussette-cybex-epriam",
+    category: "Balades",
+    title: "Poussette Cybex e-Priam",
+    description: "Notre configuration rêvée, à offrir à plusieurs.",
+    details: [
+      "Châssis e-Priam Style Collection, Rosegold",
+      "Siège Cloud S, Amber Brown",
+      "Base S, Black",
+      "Nacelle pliable Luxe Priam, Cozy Beige",
+      "Habillage de siège Priam / e-Priam, Cozy Beige",
+    ],
+    price: 2489.75,
+    merchant: "Cybex",
+    url: "https://www.cybex-online.com/fr/fr/p/Set_ST_PL_ePriam_EN.html",
+    icon: "stroller",
+    shared: true,
+  },
+  {
+    id: "chambre-sauthon-my-love",
+    category: "Chambre",
+    title: "Chambre évolutive My Love",
+    description: "Lit 140×70 évolutif et commode à langer 2 tiroirs, chêne vintage, par Sauthon.",
+    price: 714.2,
+    merchant: "Sauthon",
+    url: "https://www.sauthon.com/fr/nos-chambres-completes-trio/4037-chambre-bebe-duo-evolutive-my-love-lit-140x70-evolutif-et-commode-a-langer-2-tiroirs-chene-vintage-3500760137642.html",
+    image: "https://www.sauthon.com/52686-large_default/chambre-bebe-duo-evolutive-my-love-lit-140x70-evolutif-et-commode-a-langer-2-tiroirs-chene-vintage.jpg",
+    icon: "bed",
+    shared: true,
+  },
+  {
+    id: "chaise-tripp-trapp",
+    category: "Repas",
+    title: "Chaise haute Tripp Trapp",
+    description: "Avec Baby Set et plateau, par Stokke.",
+    price: 309,
+    merchant: "Stokke",
+    url: "https://www.stokke.com/FRA/fr-fr/chaises-hautes/tripp-trapp/tripp-trapp-highchair-tray.html",
+    icon: "chair",
+  },
+  {
+    id: "preparateur-biberons",
+    category: "Repas",
+    title: "Préparateur de biberons",
+    description: "Baby Brezza Formula Pro Mini : le biberon prêt en quelques secondes.",
+    price: 206.9,
+    merchant: "Made in Bébé",
+    url: "https://www.madeinbebe.com/boutique/fr/formula-pro-mini-babybrezza-380779/a380779",
+    image: "https://www.madeinbebe.com/boutique/uploads/articles/zoom/formula-pro-mini-babybrezza-380779_A.jpg",
+    icon: "bottle",
+  },
+  {
+    id: "babyphone-momcozy",
+    category: "Sommeil",
+    title: "Babyphone sans wifi",
+    description: "Écran 5 pouces, double mode, Momcozy BM04.",
+    price: 199.99,
+    merchant: "Momcozy",
+    url: "https://fr.momcozy.com/products/5-inch-dual-mode-smart-baby-monitor-bm04",
+    image: "https://fr.momcozy.com/cdn/shop/files/01_4c42530c-411e-49a8-86a5-729bfa32119c.jpg?v=1777963391",
+    icon: "monitor",
+  },
+  {
+    id: "transat-alpha",
+    category: "Éveil",
+    title: "Transat connecté",
+    description: "Balancelle électrique Alpha, coloris beige.",
+    price: 99.8,
+    merchant: "Bébé2Luxe",
+    url: "https://www.bebe2luxe.fr/fr/208-365-alpha.html#/39-couleur-beige",
+    image: "https://media.bebe2luxe.fr/1833-large_default/alpha.jpg",
+    icon: "rocker",
+  },
+  {
+    id: "deco-nuage-ourson",
+    category: "Chambre",
+    title: "Déco murale nuage & nounours",
+    description: "Applique lumineuse nuage avec un ourson, à personnaliser avec le prénom.",
+    price: 88.97,
+    merchant: "Etsy",
+    url: "https://www.etsy.com/fr/listing/4396406808/applique-murale-pour-chambre-denfant-12",
+    extraLinks: [{ label: "Notre inspiration", url: "https://pin.it/12B9FtT9M" }],
+    image: "https://i.etsystatic.com/59741173/r/il/01b07d/7392036333/il_1080xN.7392036333_iiqb.jpg",
+    icon: "cloud",
+  },
+  {
+    id: "mouche-bebe",
+    category: "Soins",
+    title: "Mouche-bébé électrique",
+    description: "SniffEase 2-en-1, spray et aspiration, Momcozy.",
+    price: 62.99,
+    merchant: "Momcozy",
+    url: "https://fr.momcozy.com/products/2-in-1-spray-suction-electric-nasal-aspirator",
+    image: "https://fr.momcozy.com/cdn/shop/files/BN07-1.jpg?v=1777963392",
+    icon: "drop",
+  },
+  {
+    id: "lime-ongles",
+    category: "Soins",
+    title: "Lime à ongles électrique",
+    description: "Silencieuse, pour les toutes petites mains. Momcozy.",
+    price: 29.99,
+    merchant: "Momcozy",
+    url: "https://fr.momcozy.com/products/momcozy-electric-baby-nail-file",
+    image: "https://fr.momcozy.com/cdn/shop/files/1.1_1951c751-1c8c-456c-9e0a-24ef0eae63f6.jpg?v=1777303832",
+    icon: "hand",
+  },
+];
