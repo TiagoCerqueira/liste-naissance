@@ -6,21 +6,17 @@ import { Icon } from "./Icon";
 type Props = {
   gift: Gift;
   reservedBy?: string;
-  collected: number;
-  contributors: number;
   onOffer: (gift: Gift) => void;
 };
 
-export function GiftCard({ gift, reservedBy, collected, contributors, onOffer }: Props) {
+export function GiftCard({ gift, reservedBy, onOffer }: Props) {
   const [imgOk, setImgOk] = useState(Boolean(gift.image));
-  const reserved = !gift.shared && Boolean(reservedBy);
-  const pct = gift.shared ? Math.min(100, Math.round((collected / gift.price) * 100)) : 0;
-  const funded = gift.shared && collected >= gift.price;
+  const reserved = Boolean(reservedBy);
 
   return (
     <article
       className={`group relative flex flex-col overflow-hidden rounded-2xl border border-gold/40 bg-white/70 shadow-[0_10px_30px_-18px_rgba(150,110,60,0.45)] transition hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(150,110,60,0.55)] ${
-        reserved || funded ? "opacity-70" : ""
+        reserved ? "opacity-70" : ""
       }`}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-sand">
@@ -41,15 +37,10 @@ export function GiftCard({ gift, reservedBy, collected, contributors, onOffer }:
         <span className="absolute left-3 top-3 rounded-full bg-cream/90 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-taupe">
           {gift.category}
         </span>
-        {gift.shared && (
-          <span className="absolute right-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white">
-            À plusieurs
-          </span>
-        )}
-        {(reserved || funded) && (
+        {reserved && (
           <div className="absolute inset-0 flex items-center justify-center bg-cream/60 backdrop-blur-[1px]">
             <span className="flex items-center gap-2 rounded-full border border-gold bg-white px-5 py-2 font-script text-2xl text-gold-dark">
-              <Icon name="heart" className="h-5 w-5" /> {funded ? "Financé, merci !" : "Déjà offert"}
+              <Icon name="heart" className="h-5 w-5" /> Déjà offert
             </span>
           </div>
         )}
@@ -90,24 +81,13 @@ export function GiftCard({ gift, reservedBy, collected, contributors, onOffer }:
             </a>
           ))}
 
-          {gift.shared && (
-            <div>
-              <div className="h-2 overflow-hidden rounded-full bg-sand">
-                <div className="h-full rounded-full bg-gradient-to-r from-gold to-gold-dark transition-all duration-700" style={{ width: `${pct}%` }} />
-              </div>
-              <p className="mt-1.5 text-xs text-taupe">
-                {euros(collected)} promis sur {euros(gift.price)}
-                {contributors > 0 && ` · ${contributors} participation${contributors > 1 ? "s" : ""}`}
-              </p>
-            </div>
-          )}
 
           <button
-            disabled={reserved || funded}
+            disabled={reserved}
             onClick={() => onOffer(gift)}
             className="w-full rounded-full border border-gold bg-gold px-5 py-3 text-sm font-medium uppercase tracking-[0.2em] text-white transition hover:bg-gold-dark disabled:cursor-not-allowed disabled:border-taupe/40 disabled:bg-transparent disabled:text-taupe"
           >
-            {reserved ? "Réservé" : funded ? "Complet" : gift.shared ? "Je participe" : "Je l'offre"}
+            {reserved ? "Réservé" : "Je l'offre"}
           </button>
         </div>
       </div>

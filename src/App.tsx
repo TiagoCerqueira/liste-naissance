@@ -48,38 +48,25 @@ export default function App() {
   }, [refresh]);
 
   const stats = useMemo(() => {
-    const m = new Map<string, { reservedBy?: string; collected: number; contributors: number }>();
-    for (const o of offrandes) {
-      const s = m.get(o.giftId) ?? { collected: 0, contributors: 0 };
-      if (o.kind === "reservation") s.reservedBy ??= o.name;
-      else {
-        s.collected += o.amount ?? 0;
-        s.contributors += 1;
-      }
-      m.set(o.giftId, s);
-    }
+    const m = new Map<string, string>();
+    for (const o of offrandes) if (!m.has(o.giftId)) m.set(o.giftId, o.name);
     return m;
   }, [offrandes]);
 
   const categories = useMemo(() => ["Tout", ...new Set(gifts.map((g) => g.category))], []);
   const shown = category === "Tout" ? gifts : gifts.filter((g) => g.category === category);
-  const offered = gifts.filter((g) => {
-    const s = stats.get(g.id);
-    return g.shared ? (s?.collected ?? 0) >= g.price : Boolean(s?.reservedBy);
-  }).length;
+  const offered = gifts.filter((g) => stats.has(g.id)).length;
 
-  const submit = async (gift: Gift, data: { name: string; message: string; amount?: number }) => {
+  const submit = async (gift: Gift, data: { name: string; message: string }) => {
     const fresh = await listOffrandes();
-    if (!gift.shared && fresh.some((o) => o.giftId === gift.id && o.kind === "reservation")) {
+    if (fresh.some((o) => o.giftId === gift.id)) {
       setOffrandes(fresh);
       throw new Error("Oups, quelqu'un vient de le réserver juste avant vous ! Choisissez un autre cadeau.");
     }
     await addOffrande({
       giftId: gift.id,
-      kind: gift.shared ? "participation" : "reservation",
       name: data.name,
       message: data.message || null,
-      amount: data.amount ?? null,
     });
     await refresh();
   };
@@ -130,7 +117,7 @@ export default function App() {
           {[
             { icon: "gift", t: "Choisissez", d: "Parcourez la liste et choisissez le cadeau qui vous fait envie." },
             { icon: "heart", t: "Réservez", d: "Indiquez votre nom : le cadeau est marqué comme offert pour éviter les doublons." },
-            { icon: "bag", t: "Offrez", d: "Commandez-le chez le marchand. Pour les gros cadeaux, participez du montant de votre choix." },
+            { icon: "bag", t: "Offrez", d: "Commandez-le vous-même chez le marchand et faites-le nous livrer ou apportez-le." },
           ].map((s, i) => (
             <div key={s.t} className="rounded-2xl border border-gold/30 bg-white/60 p-6 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold text-gold">
@@ -174,19 +161,9 @@ export default function App() {
         </div>
 
         <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((g) => {
-            const s = stats.get(g.id);
-            return (
-              <GiftCard
-                key={g.id}
-                gift={g}
-                reservedBy={s?.reservedBy}
-                collected={s?.collected ?? 0}
-                contributors={s?.contributors ?? 0}
-                onOffer={setSelected}
-              />
-            );
-          })}
+          {shown.map((g) => (
+            <GiftCard key={g.id} gift={g} reservedBy={stats.get(g.id)} onOffer={setSelected} />
+          ))}
         </div>
         <p className="mt-8 text-center text-xs text-taupe">Prix indicatifs, relevés chez les marchands en décembre 2026.</p>
       </main>
@@ -205,7 +182,6 @@ export default function App() {
       {selected && (
         <OfferModal
           gift={selected}
-          remaining={Math.max(0, selected.price - (stats.get(selected.id)?.collected ?? 0))}
           onClose={() => setSelected(null)}
           onSubmit={(d) => submit(selected, d)}
         />

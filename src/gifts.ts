@@ -10,8 +10,6 @@ export type Gift = {
   extraLinks?: { label: string; url: string }[];
   image?: string;
   icon: string;
-  /** true : cadeau à plusieurs, chacun participe du montant qu'il veut */
-  shared?: boolean;
   note?: string;
 };
 
@@ -21,7 +19,7 @@ export const gifts: Gift[] = [
     id: "poussette-cybex-epriam",
     category: "Balades",
     title: "Poussette Cybex e-Priam",
-    description: "Notre configuration rêvée, à offrir à plusieurs.",
+    description: "Notre configuration rêvée.",
     details: [
       "Châssis e-Priam Style Collection, Rosegold",
       "Siège Cloud S, Amber Brown",
@@ -33,7 +31,6 @@ export const gifts: Gift[] = [
     merchant: "Cybex",
     url: "https://www.cybex-online.com/fr/fr/p/Set_ST_PL_ePriam_EN.html",
     icon: "stroller",
-    shared: true,
   },
   {
     id: "chambre-sauthon-my-love",
@@ -45,7 +42,6 @@ export const gifts: Gift[] = [
     url: "https://www.sauthon.com/fr/nos-chambres-completes-trio/4037-chambre-bebe-duo-evolutive-my-love-lit-140x70-evolutif-et-commode-a-langer-2-tiroirs-chene-vintage-3500760137642.html",
     image: "https://www.sauthon.com/52686-large_default/chambre-bebe-duo-evolutive-my-love-lit-140x70-evolutif-et-commode-a-langer-2-tiroirs-chene-vintage.jpg",
     icon: "bed",
-    shared: true,
   },
   {
     id: "chaise-tripp-trapp",

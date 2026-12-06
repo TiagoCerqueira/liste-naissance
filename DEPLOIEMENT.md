@@ -10,11 +10,11 @@
    (supprimez-la ensuite dans **Data > Data manager**).
 
 ## 2. Brancher le domaine
-1. Dans l'app : **Hébergement > Domaines personnalisés > Ajouter un domaine** > `sophie-go.fr`.
-2. Configurez seulement le sous-domaine voulu (ex. `bebe`) et décochez le reste
-   pour ne pas toucher au site actuel de `sophie-go.fr`.
-3. Amplify affiche 2 enregistrements DNS. Chez votre registrar (OVH, Gandi, …) > zone DNS de `sophie-go.fr`, ajoutez :
-   - **Vérification SSL** : type `CNAME`, nom `_xxxxxxxx` (sans `.sophie-go.fr` si le registrar l'ajoute tout seul),
+1. Dans l'app : **Hébergement > Domaines personnalisés > Ajouter un domaine** > `sophie-tiago.fr`.
+2. Configurez seulement le sous-domaine `bebe` (→ `bebe.sophie-tiago.fr`) et décochez la racine et `www`,
+   comme `mariage.sophie-tiago.fr` pour le site du mariage. Ne touchez pas à l'enregistrement `mariage`.
+3. Amplify affiche 2 enregistrements DNS. Chez votre registrar (OVH, Gandi, …) > zone DNS de `sophie-tiago.fr`, ajoutez :
+   - **Vérification SSL** : type `CNAME`, nom `_xxxxxxxx` (sans `.sophie-tiago.fr` si le registrar l'ajoute tout seul),
      cible `_yyyyyyyy.xxxxx.acm-validations.aws.`
    - **Le site** : type `CNAME`, nom `bebe`, cible `dxxxxxxxxxxxx.cloudfront.net.`
 4. Attendez le statut **Disponible** (de 15 minutes à quelques heures).

@@ -5,10 +5,8 @@ import type { Schema } from "../amplify/data/resource";
 export type Offrande = {
   id: string;
   giftId: string;
-  kind: "reservation" | "participation";
   name: string;
   message?: string | null;
-  amount?: number | null;
   createdAt?: string;
 };
 

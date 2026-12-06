@@ -5,16 +5,15 @@ Charte graphique reprise du site de mariage (or `#E1B776`, crème `#fefaf2`, tau
 
 ## Modifier le contenu
 
-- **Cadeaux** : `src/gifts.ts` (titre, prix, lien, image, `shared: true` pour un cadeau à plusieurs).
-- **Réglages** : `src/config.ts` (date prévue, liens Lydia / PayPal / IBAN pour les participations).
+- **Cadeaux** : `src/gifts.ts` (titre, prix, lien, image).
+- **Réglages** : `src/config.ts` (date prévue pour le compte à rebours).
 
 Poussez sur GitHub : Amplify redéploie automatiquement.
 
 ## Fonctionnement
 
 - Les invités **réservent** un cadeau (nom + petit mot) puis l'achètent eux-mêmes chez le marchand.
-- Pour les gros cadeaux (`shared: true`), ils **promettent un montant** ; une barre montre la progression.
-- Vue des parents : `https://<domaine>/#admin` (qui offre quoi, montants, petits mots).
+- Vue des parents : `https://<domaine>/#admin` (qui offre quoi, petits mots).
 - Annuler une réservation : console AWS > Amplify > l'app > **Data** > *Data manager* > supprimer la ligne.
 - Les données sont dans DynamoDB via AppSync (clé API publique en lecture + création seulement, valable 365 jours).
 
