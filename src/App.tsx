@@ -91,7 +91,7 @@ export default function App() {
         </p>
         {days !== null && days > 0 && (
           <p className="mt-6 inline-block animate-fade-up rounded-full border border-gold/60 px-5 py-2 text-sm text-gold-dark [animation-delay:600ms]">
-            Arrivée prévue dans {days} jour{days > 1 ? "s" : ""}
+            Arrivée prévue le {new Date(config.dueDate + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} · dans {days} jour{days > 1 ? "s" : ""}
           </p>
         )}
         <div className="mt-10 animate-fade-up [animation-delay:700ms]">
