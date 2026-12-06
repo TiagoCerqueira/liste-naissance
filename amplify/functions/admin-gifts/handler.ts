@@ -4,7 +4,7 @@ import { BatchWriteCommand, DeleteCommand, DynamoDBDocumentClient, PutCommand, S
 import { checkCode } from "../shared/code";
 import { fetchProduct } from "./fetch-product";
 
-const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
 const TableName = process.env.GIFTS_TABLE;
 
 type Args = { arguments: { code: string; action: string; payload?: string | null } };
