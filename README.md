@@ -17,6 +17,12 @@ Poussez sur GitHub : Amplify redéploie automatiquement.
 - Annuler une réservation : bouton « Annuler » dans l'espace parents (fonction `admin-cancel`, code vérifié côté serveur).
 - Données dans DynamoDB via AppSync. API publique (clé API, 365 jours) : créer une réservation (une seule par cadeau, imposé par la base) et `reservedGifts` qui ne renvoie que les identifiants des cadeaux pris. API admin : `adminList(code)`.
 
+## Langues
+
+- Français et portugais (bouton FR / PT en haut à droite, ou lien avec `?lang=pt`, ex. `https://<domaine>/pronostics?lang=pt`).
+- Textes de l'interface : `src/i18n.ts`. Cadeaux : champ `pt` dans `src/gifts.ts`. Pronostics : `labelPt` dans `pronos-questions.ts`.
+- L'espace parents reste en français.
+
 ## Pronostics
 
 - Page d'annonce sans la liste, avec seulement le quiz : `https://<domaine>/pronostics`.

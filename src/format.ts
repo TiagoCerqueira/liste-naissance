@@ -1,2 +1,2 @@
-export const euros = (n: number) =>
-  n.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 });
+export const euros = (n: number, locale = "fr-FR") =>
+  n.toLocaleString(locale, { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 });

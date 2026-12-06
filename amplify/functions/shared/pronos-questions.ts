@@ -5,8 +5,8 @@
  * - kind "number" : nombre entre min et max (virgule acceptée), avec une unité
  */
 export type PronoQuestion =
-  | { kind: "choice"; id: string; label: string; short?: string; options: { value: string; label: string; emoji?: string }[] }
-  | { kind: "number"; id: string; label: string; short?: string; unit: string; min: number; max: number; step: number; placeholder: string };
+  | { kind: "choice"; id: string; label: string; labelPt?: string; short?: string; options: { value: string; label: string; labelPt?: string; emoji?: string }[] }
+  | { kind: "number"; id: string; label: string; labelPt?: string; short?: string; unit: string; min: number; max: number; step: number; placeholder: string };
 
 export type PronoAnswers = Record<string, string | number>;
 
@@ -15,14 +15,15 @@ export const pronoQuestions: PronoQuestion[] = [
     kind: "choice",
     id: "sexe",
     label: "Fille ou garçon ?",
+    labelPt: "Menina ou menino?",
     short: "Sexe",
     options: [
-      { value: "fille", label: "Une fille", emoji: "🎀" },
-      { value: "garcon", label: "Un garçon", emoji: "🧸" },
+      { value: "fille", label: "Une fille", labelPt: "Uma menina", emoji: "🎀" },
+      { value: "garcon", label: "Un garçon", labelPt: "Um menino", emoji: "🧸" },
     ],
   },
-  { kind: "number", id: "poids", label: "Son poids à la naissance", short: "Poids", unit: "kg", min: 1.5, max: 6, step: 0.01, placeholder: "3,4" },
-  { kind: "number", id: "taille", label: "Sa taille à la naissance", short: "Taille", unit: "cm", min: 40, max: 60, step: 0.5, placeholder: "50" },
+  { kind: "number", id: "poids", label: "Son poids à la naissance", labelPt: "O peso à nascença", short: "Poids", unit: "kg", min: 1.5, max: 6, step: 0.01, placeholder: "3,4" },
+  { kind: "number", id: "taille", label: "Sa taille à la naissance", labelPt: "O comprimento à nascença", short: "Taille", unit: "cm", min: 40, max: 60, step: 0.5, placeholder: "50" },
 ];
 
 /** Valide et normalise une réponse ; renvoie null si invalide. */
