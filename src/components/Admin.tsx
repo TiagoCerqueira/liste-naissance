@@ -37,7 +37,7 @@ function CodeGate({ onSubmit, error, busy }: { onSubmit: (code: string) => void;
   );
 }
 
-/** Vue pour Sophie & Tiago : sophie-tiago.fr/#admin. Le code est vérifié par le serveur. */
+/** Vue pour Sophie & Tiago : sophie-tiago.fr/#parents-rxvtk9ihh3kr. Le code est vérifié par le serveur. */
 export function Admin() {
   const [code, setCode] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? "");
   const [rows, setRows] = useState<Offrande[] | null>(null);

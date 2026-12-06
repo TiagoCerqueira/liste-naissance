@@ -64,7 +64,7 @@ export default function App() {
     await refresh();
   };
 
-  if (hash === "#admin") return <Admin />;
+  if (hash === "#parents-rxvtk9ihh3kr") return <Admin />;
 
   const days = config.dueDate ? daysUntil(config.dueDate) : null;
 
