@@ -1,6 +1,7 @@
 import { a, defineData, type ClientSchema } from "@aws-amplify/backend";
 import { reservedGifts } from "../functions/reserved-gifts/resource";
 import { adminList } from "../functions/admin-list/resource";
+import { adminCancel } from "../functions/admin-cancel/resource";
 
 /**
  * Une « Reservation » = un invité qui réserve un cadeau. Une seule réservation par cadeau
@@ -8,9 +9,8 @@ import { adminList } from "../functions/admin-list/resource";
  *
  * - API publique (clé API) : créer une réservation, et savoir quels cadeaux sont pris
  *   (reservedGifts ne renvoie que les identifiants, jamais les noms).
- * - API admin : adminList(code) renvoie noms et petits mots, si le code est bon (vérifié côté serveur).
- *
- * Pour annuler une réservation : console AWS Amplify > Data > Data manager.
+ * - API admin (code vérifié côté serveur) : adminList(code) renvoie noms et petits mots,
+ *   adminCancel(code, giftId) annule une réservation (le cadeau redevient disponible).
  */
 const schema = a.schema({
   Reservation: a
@@ -41,6 +41,13 @@ const schema = a.schema({
     .returns(a.ref("ReservationAdmin").array())
     .authorization((allow) => [allow.publicApiKey()])
     .handler(a.handler.function(adminList)),
+
+  adminCancel: a
+    .mutation()
+    .arguments({ code: a.string().required(), giftId: a.string().required() })
+    .returns(a.boolean())
+    .authorization((allow) => [allow.publicApiKey()])
+    .handler(a.handler.function(adminCancel)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

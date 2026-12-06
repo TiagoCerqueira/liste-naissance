@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { gifts } from "../gifts";
-import { adminList, type Offrande } from "../store";
+import { adminCancel, adminList, type Offrande } from "../store";
 
 const SESSION_KEY = "liste-naissance-admin";
 
@@ -43,6 +43,21 @@ export function Admin() {
   const [rows, setRows] = useState<Offrande[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+
+  const cancel = async (giftId: string) => {
+    setCancelling(giftId);
+    try {
+      await adminCancel(code, giftId);
+      setRows((r) => (r ?? []).filter((o) => o.giftId !== giftId));
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setCancelling(null);
+      setConfirm(null);
+    }
+  };
 
   const load = useCallback(async (c: string) => {
     setBusy(true);
@@ -87,6 +102,7 @@ export function Admin() {
               <th className="p-3">Qui</th>
               <th className="p-3">Cadeau</th>
               <th className="p-3">Petit mot</th>
+              <th className="p-3" />
             </tr>
           </thead>
           <tbody>
@@ -96,10 +112,34 @@ export function Admin() {
                 <td className="p-3 font-medium">{o.name}</td>
                 <td className="p-3">{title(o.giftId)}</td>
                 <td className="p-3 italic text-ink/75">{o.message}</td>
+                <td className="whitespace-nowrap p-3 text-right">
+                  {confirm === o.giftId ? (
+                    <span className="inline-flex gap-2">
+                      <button
+                        onClick={() => cancel(o.giftId)}
+                        disabled={cancelling === o.giftId}
+                        className="rounded-full bg-red-500/90 px-3 py-1 text-xs text-white hover:bg-red-600 disabled:opacity-60"
+                      >
+                        {cancelling === o.giftId ? "…" : "Oui, annuler"}
+                      </button>
+                      <button onClick={() => setConfirm(null)} className="rounded-full border border-taupe/40 px-3 py-1 text-xs text-taupe">
+                        Non
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setConfirm(o.giftId)}
+                      className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand"
+                      title="Le cadeau redevient disponible sur le site"
+                    >
+                      Annuler
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
             {!sorted.length && (
-              <tr><td colSpan={4} className="p-6 text-center text-taupe">Aucune réservation pour l'instant.</td></tr>
+              <tr><td colSpan={5} className="p-6 text-center text-taupe">Aucune réservation pour l'instant.</td></tr>
             )}
           </tbody>
         </table>

@@ -53,9 +53,9 @@ export function OfferModal({ gift, onClose, onSubmit }: Props) {
         {state === "done" ? (
           <div className="py-6 text-center">
             <Icon name="heart" className="mx-auto h-12 w-12 text-gold" />
-            <h2 className="mt-3 font-script text-5xl text-gold-dark">Merci {name.split(" ")[0]} !</h2>
+            <h2 className="mt-3 font-script text-5xl text-gold-dark">Merci !</h2>
             <div className="mt-4 space-y-4 text-ink/90">
-              <p>« {gift.title} » est réservé à votre nom, personne d'autre ne pourra l'offrir.</p>
+              <p>« {gift.title} » est réservé de la part de {name}, personne d'autre ne pourra l'offrir.</p>
               <a
                 href={gift.url}
                 target="_blank"
@@ -78,14 +78,14 @@ export function OfferModal({ gift, onClose, onSubmit }: Props) {
             </div>
 
             <label className="block">
-              <span className="text-sm font-medium">Votre prénom et nom</span>
+              <span className="text-sm font-medium">De la part de <span className="font-light text-taupe">(une ou plusieurs personnes)</span></span>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                maxLength={80}
+                maxLength={200}
                 className="mt-1 w-full rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                placeholder="Tante Marie"
+                placeholder="Marie, Paul et les enfants"
               />
             </label>
 

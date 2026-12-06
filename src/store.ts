@@ -60,3 +60,13 @@ export async function adminList(code: string): Promise<Offrande[]> {
   if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
   return (res.data ?? []).filter((x): x is NonNullable<typeof x> => Boolean(x));
 }
+
+/** API admin : annuler la réservation d'un cadeau, si le code est bon. */
+export async function adminCancel(code: string, giftId: string): Promise<void> {
+  if (!client) {
+    localStorage.setItem(LS_KEY, JSON.stringify(readLocal().filter((o) => o.giftId !== giftId)));
+    return;
+  }
+  const res = await client.mutations.adminCancel({ code, giftId });
+  if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
+}
