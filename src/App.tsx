@@ -64,7 +64,7 @@ export default function App() {
     await refresh();
   };
 
-  if (hash === "#parents-rxvtk9ihh3kr") return <Admin />;
+  if (window.location.pathname.replace(/\/+$/, "") === "/le-nid") return <Admin />;
 
   const days = config.dueDate ? daysUntil(config.dueDate) : null;
 

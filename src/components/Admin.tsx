@@ -31,13 +31,13 @@ function CodeGate({ onSubmit, error, busy }: { onSubmit: (code: string) => void;
         >
           {busy ? "Vérification…" : "Entrer"}
         </button>
-        <a href="#" className="mt-4 block text-sm text-taupe underline underline-offset-4">Retour au site</a>
+        <a href="/" className="mt-4 block text-sm text-taupe underline underline-offset-4">Retour au site</a>
       </form>
     </div>
   );
 }
 
-/** Vue pour Sophie & Tiago : sophie-tiago.fr/#parents-rxvtk9ihh3kr. Le code est vérifié par le serveur. */
+/** Vue pour Sophie & Tiago : sophie-tiago.fr/le-nid. Le code est vérifié par le serveur. */
 export function Admin() {
   const [code, setCode] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? "");
   const [rows, setRows] = useState<Offrande[] | null>(null);
@@ -73,7 +73,7 @@ export function Admin() {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
-      <a href="#" className="text-sm text-taupe underline underline-offset-4">← Retour au site</a>
+      <a href="/" className="text-sm text-taupe underline underline-offset-4">← Retour au site</a>
       <h1 className="mt-4 font-script text-6xl text-gold-dark">Qui offre quoi</h1>
       <p className="mt-2 text-sm text-taupe">
         {rows.length} réservation{rows.length > 1 ? "s" : ""} sur {gifts.length} cadeaux ·{" "}
