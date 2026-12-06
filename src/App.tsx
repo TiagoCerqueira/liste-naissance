@@ -52,6 +52,10 @@ export default function App() {
     refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    document.title = t.listPageTitle;
+  }, [t]);
+
   const categories = useMemo(() => ["all", ...new Set(gifts.map((g) => g.category))], []);
   const shown = category === "all" ? gifts : gifts.filter((g) => g.category === category);
   const offered = gifts.filter((g) => reserved.has(g.id)).length;
