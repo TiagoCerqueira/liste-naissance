@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { gifts, type Gift } from "./gifts";
 import { config } from "./config";
-import { addOffrande, demoMode, listOffrandes, type Offrande } from "./store";
+import { AlreadyReserved, demoMode, listReserved, reserve } from "./store";
 import { GiftCard } from "./components/GiftCard";
 import { OfferModal } from "./components/OfferModal";
 import { Icon } from "./components/Icon";
@@ -26,7 +26,7 @@ function daysUntil(date: string) {
 
 export default function App() {
   const hash = useHash();
-  const [offrandes, setOffrandes] = useState<Offrande[]>([]);
+  const [reserved, setReserved] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState<Gift | null>(null);
@@ -34,7 +34,7 @@ export default function App() {
 
   const refresh = useCallback(async () => {
     try {
-      setOffrandes(await listOffrandes());
+      setReserved(new Set(await listReserved()));
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -47,31 +47,24 @@ export default function App() {
     refresh();
   }, [refresh]);
 
-  const stats = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const o of offrandes) if (!m.has(o.giftId)) m.set(o.giftId, o.name);
-    return m;
-  }, [offrandes]);
-
   const categories = useMemo(() => ["Tout", ...new Set(gifts.map((g) => g.category))], []);
   const shown = category === "Tout" ? gifts : gifts.filter((g) => g.category === category);
-  const offered = gifts.filter((g) => stats.has(g.id)).length;
+  const offered = gifts.filter((g) => reserved.has(g.id)).length;
 
   const submit = async (gift: Gift, data: { name: string; message: string }) => {
-    const fresh = await listOffrandes();
-    if (fresh.some((o) => o.giftId === gift.id)) {
-      setOffrandes(fresh);
-      throw new Error("Oups, quelqu'un vient de le réserver juste avant vous ! Choisissez un autre cadeau.");
+    try {
+      await reserve({ giftId: gift.id, name: data.name, message: data.message || null });
+    } catch (e) {
+      if (e instanceof AlreadyReserved) {
+        await refresh();
+        throw new Error("Oups, quelqu'un vient de le réserver juste avant vous ! Choisissez un autre cadeau.");
+      }
+      throw e;
     }
-    await addOffrande({
-      giftId: gift.id,
-      name: data.name,
-      message: data.message || null,
-    });
     await refresh();
   };
 
-  if (hash === "#admin") return <Admin offrandes={offrandes} loading={loading} onRefresh={refresh} />;
+  if (hash === "#admin") return <Admin />;
 
   const days = config.dueDate ? daysUntil(config.dueDate) : null;
 
@@ -162,7 +155,7 @@ export default function App() {
 
         <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((g) => (
-            <GiftCard key={g.id} gift={g} reservedBy={stats.get(g.id)} onOffer={setSelected} />
+            <GiftCard key={g.id} gift={g} reserved={reserved.has(g.id)} onOffer={setSelected} />
           ))}
         </div>
         <p className="mt-8 text-center text-xs text-taupe">Prix indicatifs, relevés chez les marchands en décembre 2026.</p>

@@ -1,24 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { gifts } from "../gifts";
+import { adminList, type Offrande } from "../store";
 
-// Empreinte SHA-256 du code d'accès (le code lui-même n'est pas dans le site).
-const CODE_HASH = "c25683e055bef380af1bb029b3cfd13d770fcc41393efd937494adfa783202df";
 const SESSION_KEY = "liste-naissance-admin";
 
-async function sha256(text: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function CodeGate({ onOk }: { onOk: () => void }) {
+function CodeGate({ onSubmit, error, busy }: { onSubmit: (code: string) => void; error: string; busy: boolean }) {
   const [code, setCode] = useState("");
-  const [wrong, setWrong] = useState(false);
-  const submit = async (e: FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
-    if ((await sha256(code.trim())) === CODE_HASH) {
-      sessionStorage.setItem(SESSION_KEY, "1");
-      onOk();
-    } else setWrong(true);
+    onSubmit(code.trim());
   };
   return (
     <div className="flex min-h-screen items-center justify-center px-5">
@@ -30,24 +20,55 @@ function CodeGate({ onOk }: { onOk: () => void }) {
           type="password"
           inputMode="numeric"
           value={code}
-          onChange={(e) => { setCode(e.target.value); setWrong(false); }}
+          onChange={(e) => setCode(e.target.value)}
           placeholder="Code"
           className="mt-6 w-full rounded-xl border border-gold/50 bg-white px-4 py-3 text-center tracking-[0.4em] outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
         />
-        {wrong && <p className="mt-2 text-sm text-red-600">Code incorrect.</p>}
-        <button className="mt-4 w-full rounded-full bg-gold px-5 py-3 text-sm font-medium uppercase tracking-[0.2em] text-white hover:bg-gold-dark">Entrer</button>
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        <button
+          disabled={busy}
+          className="mt-4 w-full rounded-full bg-gold px-5 py-3 text-sm font-medium uppercase tracking-[0.2em] text-white hover:bg-gold-dark disabled:opacity-60"
+        >
+          {busy ? "Vérification…" : "Entrer"}
+        </button>
         <a href="#" className="mt-4 block text-sm text-taupe underline underline-offset-4">Retour au site</a>
       </form>
     </div>
   );
 }
-import type { Offrande } from "../store";
 
-/** Vue pour Sophie & Tiago : sophie-go.fr/#admin */
-export function Admin({ offrandes, loading, onRefresh }: { offrandes: Offrande[]; loading: boolean; onRefresh: () => void }) {
-  const [ok, setOk] = useState(() => sessionStorage.getItem(SESSION_KEY) === "1");
-  if (!ok) return <CodeGate onOk={() => setOk(true)} />;
-  const sorted = [...offrandes].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+/** Vue pour Sophie & Tiago : sophie-tiago.fr/#admin. Le code est vérifié par le serveur. */
+export function Admin() {
+  const [code, setCode] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? "");
+  const [rows, setRows] = useState<Offrande[] | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async (c: string) => {
+    setBusy(true);
+    setError("");
+    try {
+      const list = await adminList(c);
+      sessionStorage.setItem(SESSION_KEY, c);
+      setCode(c);
+      setRows(list);
+    } catch (e) {
+      sessionStorage.removeItem(SESSION_KEY);
+      setRows(null);
+      setError(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (code) load(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!rows) return <CodeGate onSubmit={load} error={error} busy={busy} />;
+
+  const sorted = [...rows].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
   const title = (id: string) => gifts.find((g) => g.id === id)?.title ?? id;
 
   return (
@@ -55,38 +76,34 @@ export function Admin({ offrandes, loading, onRefresh }: { offrandes: Offrande[]
       <a href="#" className="text-sm text-taupe underline underline-offset-4">← Retour au site</a>
       <h1 className="mt-4 font-script text-6xl text-gold-dark">Qui offre quoi</h1>
       <p className="mt-2 text-sm text-taupe">
-        {offrandes.length} réponse{offrandes.length > 1 ? "s" : ""} ·{" "}
-        <button onClick={onRefresh} className="underline">Actualiser</button>
+        {rows.length} réservation{rows.length > 1 ? "s" : ""} sur {gifts.length} cadeaux ·{" "}
+        <button onClick={() => load(code)} className="underline">{busy ? "…" : "Actualiser"}</button>
       </p>
-      {loading ? (
-        <p className="mt-8">Chargement…</p>
-      ) : (
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-gold/40 bg-white/70">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-sand text-xs uppercase tracking-[0.15em] text-taupe">
-              <tr>
-                <th className="p-3">Date</th>
-                <th className="p-3">Qui</th>
-                <th className="p-3">Cadeau</th>
-                <th className="p-3">Petit mot</th>
+      <div className="mt-8 overflow-x-auto rounded-2xl border border-gold/40 bg-white/70">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-sand text-xs uppercase tracking-[0.15em] text-taupe">
+            <tr>
+              <th className="p-3">Date</th>
+              <th className="p-3">Qui</th>
+              <th className="p-3">Cadeau</th>
+              <th className="p-3">Petit mot</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((o) => (
+              <tr key={o.giftId} className="border-t border-gold/20 align-top">
+                <td className="whitespace-nowrap p-3 text-taupe">{o.createdAt ? new Date(o.createdAt).toLocaleDateString("fr-FR") : ""}</td>
+                <td className="p-3 font-medium">{o.name}</td>
+                <td className="p-3">{title(o.giftId)}</td>
+                <td className="p-3 italic text-ink/75">{o.message}</td>
               </tr>
-            </thead>
-            <tbody>
-              {sorted.map((o) => (
-                <tr key={o.id} className="border-t border-gold/20 align-top">
-                  <td className="whitespace-nowrap p-3 text-taupe">{o.createdAt ? new Date(o.createdAt).toLocaleDateString("fr-FR") : ""}</td>
-                  <td className="p-3 font-medium">{o.name}</td>
-                  <td className="p-3">{title(o.giftId)}</td>
-                  <td className="p-3 italic text-ink/75">{o.message}</td>
-                </tr>
-              ))}
-              {!sorted.length && (
-                <tr><td colSpan={4} className="p-6 text-center text-taupe">Aucune réservation pour l'instant.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+            ))}
+            {!sorted.length && (
+              <tr><td colSpan={4} className="p-6 text-center text-taupe">Aucune réservation pour l'instant.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,13 @@
 import { defineBackend } from "@aws-amplify/backend";
 import { data } from "./data/resource";
+import { reservedGifts } from "./functions/reserved-gifts/resource";
+import { adminList } from "./functions/admin-list/resource";
 
-defineBackend({ data });
+const backend = defineBackend({ data, reservedGifts, adminList });
+
+// Les deux fonctions lisent directement la table des réservations.
+const table = backend.data.resources.tables["Reservation"];
+for (const fn of [backend.reservedGifts, backend.adminList]) {
+  table.grantReadData(fn.resources.lambda);
+  fn.addEnvironment("TABLE_NAME", table.tableName);
+}

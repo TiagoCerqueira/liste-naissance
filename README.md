@@ -13,9 +13,9 @@ Poussez sur GitHub : Amplify redéploie automatiquement.
 ## Fonctionnement
 
 - Les invités **réservent** un cadeau (nom + petit mot) puis l'achètent eux-mêmes chez le marchand.
-- Vue des parents : `https://<domaine>/#admin` (qui offre quoi, petits mots).
+- Vue des parents : `https://<domaine>/#admin`, protégée par un code vérifié côté serveur (fonction `admin-list`). Pour changer le code : remplacer `CODE_HASH` dans `amplify/functions/admin-list/handler.ts` par `echo -n NOUVEAUCODE | shasum -a 256`.
 - Annuler une réservation : console AWS > Amplify > l'app > **Data** > *Data manager* > supprimer la ligne.
-- Les données sont dans DynamoDB via AppSync (clé API publique en lecture + création seulement, valable 365 jours).
+- Données dans DynamoDB via AppSync. API publique (clé API, 365 jours) : créer une réservation (une seule par cadeau, imposé par la base) et `reservedGifts` qui ne renvoie que les identifiants des cadeaux pris. API admin : `adminList(code)`.
 
 ## Développement local
 

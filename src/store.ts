@@ -3,11 +3,10 @@ import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../amplify/data/resource";
 
 export type Offrande = {
-  id: string;
   giftId: string;
   name: string;
   message?: string | null;
-  createdAt?: string;
+  createdAt?: string | null;
 };
 
 // amplify_outputs.json est généré par Amplify au déploiement.
@@ -27,26 +26,37 @@ if (outputs) {
 const LS_KEY = "liste-naissance-demo";
 const readLocal = (): Offrande[] => JSON.parse(localStorage.getItem(LS_KEY) || "[]");
 
-export async function listOffrandes(): Promise<Offrande[]> {
-  if (!client) return readLocal();
-  const all: Offrande[] = [];
-  let nextToken: string | null | undefined;
-  do {
-    const res = await client.models.Offrande.list({ limit: 1000, nextToken });
-    if (res.errors?.length) throw new Error(res.errors[0].message);
-    all.push(...(res.data as Offrande[]));
-    nextToken = res.nextToken;
-  } while (nextToken);
-  return all;
+export class AlreadyReserved extends Error {}
+
+/** API publique : identifiants des cadeaux déjà réservés (sans les noms). */
+export async function listReserved(): Promise<string[]> {
+  if (!client) return readLocal().map((o) => o.giftId);
+  const res = await client.queries.reservedGifts();
+  if (res.errors?.length) throw new Error(res.errors[0].message);
+  return (res.data ?? []).filter((x): x is string => Boolean(x));
 }
 
-export async function addOffrande(o: Omit<Offrande, "id" | "createdAt">): Promise<void> {
+/** API publique : réserver un cadeau. Refusé par le serveur si le cadeau est déjà pris. */
+export async function reserve(o: { giftId: string; name: string; message: string | null }): Promise<void> {
   if (!client) {
     const list = readLocal();
-    list.push({ ...o, id: crypto.randomUUID(), createdAt: new Date().toISOString() });
+    if (list.some((x) => x.giftId === o.giftId)) throw new AlreadyReserved();
+    list.push({ ...o, createdAt: new Date().toISOString() });
     localStorage.setItem(LS_KEY, JSON.stringify(list));
     return;
   }
-  const res = await client.models.Offrande.create(o);
-  if (res.errors?.length) throw new Error(res.errors[0].message);
+  const res = await client.models.Reservation.create(o, { selectionSet: ["giftId"] });
+  if (res.errors?.length) {
+    const msg = res.errors.map((e) => `${e.errorType ?? ""} ${e.message}`).join(" ");
+    if (/Conditional|already exists/i.test(msg)) throw new AlreadyReserved();
+    throw new Error(res.errors[0].message);
+  }
+}
+
+/** API admin : toutes les réservations avec noms et petits mots, si le code est bon. */
+export async function adminList(code: string): Promise<Offrande[]> {
+  if (!client) return readLocal(); // mode démo local : pas de vérification
+  const res = await client.queries.adminList({ code });
+  if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
+  return (res.data ?? []).filter((x): x is NonNullable<typeof x> => Boolean(x));
 }

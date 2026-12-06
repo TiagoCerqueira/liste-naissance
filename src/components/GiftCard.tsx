@@ -5,13 +5,12 @@ import { Icon } from "./Icon";
 
 type Props = {
   gift: Gift;
-  reservedBy?: string;
+  reserved: boolean;
   onOffer: (gift: Gift) => void;
 };
 
-export function GiftCard({ gift, reservedBy, onOffer }: Props) {
+export function GiftCard({ gift, reserved, onOffer }: Props) {
   const [imgOk, setImgOk] = useState(Boolean(gift.image));
-  const reserved = Boolean(reservedBy);
 
   return (
     <article
