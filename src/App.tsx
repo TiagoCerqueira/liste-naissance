@@ -4,6 +4,7 @@ import { config } from "./config";
 import { AlreadyReserved, demoMode, listReserved, reserve } from "./store";
 import { GiftCard } from "./components/GiftCard";
 import { OfferModal } from "./components/OfferModal";
+import { PronoModal } from "./components/PronoModal";
 import { Icon } from "./components/Icon";
 import { Admin } from "./components/Admin";
 
@@ -31,6 +32,7 @@ export default function App() {
   const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState<Gift | null>(null);
   const [category, setCategory] = useState("Tout");
+  const [prono, setProno] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -94,10 +96,16 @@ export default function App() {
             Arrivée prévue le {new Date(config.dueDate + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} · dans {days} jour{days > 1 ? "s" : ""}
           </p>
         )}
-        <div className="mt-10 animate-fade-up [animation-delay:700ms]">
+        <div className="mt-10 flex animate-fade-up flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:700ms]">
           <a href="#liste" className="inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 text-sm font-medium uppercase tracking-[0.25em] text-white shadow-lg shadow-gold/30 transition hover:bg-gold-dark">
             <Icon name="gift" className="h-5 w-5" /> Voir la liste
           </a>
+          <button
+            onClick={() => setProno(true)}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-gold bg-white/70 px-8 py-3 text-sm font-medium uppercase tracking-[0.25em] text-gold-dark transition hover:bg-sand sm:ml-3 sm:mt-0"
+          >
+            <Icon name="star" className="h-5 w-5" /> Faire mon pronostic
+          </button>
         </div>
       </header>
 
@@ -171,6 +179,8 @@ export default function App() {
         <img src="/logo-dore.svg" alt="" className="mx-auto mt-8 h-14 w-14 opacity-80" />
         <p className="mt-2 text-xs uppercase tracking-[0.4em] text-taupe">{config.parents}</p>
       </footer>
+
+      {prono && <PronoModal onClose={() => setProno(false)} />}
 
       {selected && (
         <OfferModal

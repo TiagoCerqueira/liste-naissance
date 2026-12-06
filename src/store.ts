@@ -70,3 +70,51 @@ export async function adminCancel(code: string, giftId: string): Promise<void> {
   const res = await client.mutations.adminCancel({ code, giftId });
   if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
 }
+
+// ---------- Pronostics ----------
+
+export type Prono = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  answers: Record<string, string>;
+  createdAt: string;
+};
+
+const LS_PRONOS = "liste-naissance-demo-pronos";
+const readPronos = (): Prono[] => JSON.parse(localStorage.getItem(LS_PRONOS) || "[]");
+
+/** API publique : envoyer un pronostic (contrôles anti-robot côté serveur). */
+export async function submitProno(p: {
+  firstName: string;
+  lastName: string;
+  answers: Record<string, string>;
+  website: string;
+  elapsedMs: number;
+}): Promise<void> {
+  if (!client) {
+    if (p.website) return;
+    if (p.elapsedMs < 3000) throw new Error("Trop rapide ! Prenez le temps de réfléchir 😉");
+    const list = readPronos();
+    list.push({ id: crypto.randomUUID(), firstName: p.firstName, lastName: p.lastName, answers: p.answers, createdAt: new Date().toISOString() });
+    localStorage.setItem(LS_PRONOS, JSON.stringify(list));
+    return;
+  }
+  const res = await client.mutations.submitProno({ ...p, answers: JSON.stringify(p.answers) });
+  if (res.errors?.length) throw new Error(res.errors[0].message);
+}
+
+/** API admin : liste des pronostics, et suppression d'un pronostic si deleteId est donné. */
+export async function adminPronos(code: string, deleteId?: string): Promise<Prono[]> {
+  if (!client) {
+    let list = readPronos();
+    if (deleteId) {
+      list = list.filter((p) => p.id !== deleteId);
+      localStorage.setItem(LS_PRONOS, JSON.stringify(list));
+    }
+    return list;
+  }
+  const res = await client.mutations.adminPronos({ code, deleteId: deleteId ?? null });
+  if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
+  return JSON.parse(res.data ?? "[]");
+}

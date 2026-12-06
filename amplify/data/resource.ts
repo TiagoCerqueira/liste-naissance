@@ -2,6 +2,8 @@ import { a, defineData, type ClientSchema } from "@aws-amplify/backend";
 import { reservedGifts } from "../functions/reserved-gifts/resource";
 import { adminList } from "../functions/admin-list/resource";
 import { adminCancel } from "../functions/admin-cancel/resource";
+import { submitProno } from "../functions/submit-prono/resource";
+import { adminPronos } from "../functions/admin-pronos/resource";
 
 /**
  * Une « Reservation » = un invité qui réserve un cadeau. Une seule réservation par cadeau
@@ -48,6 +50,27 @@ const schema = a.schema({
     .returns(a.boolean())
     .authorization((allow) => [allow.publicApiKey()])
     .handler(a.handler.function(adminCancel)),
+
+  // Quiz de pronostics (table dédiée, définie dans backend.ts, jamais lisible par les invités).
+  submitProno: a
+    .mutation()
+    .arguments({
+      firstName: a.string().required(),
+      lastName: a.string().required(),
+      answers: a.string().required(),
+      website: a.string(),
+      elapsedMs: a.integer().required(),
+    })
+    .returns(a.boolean())
+    .authorization((allow) => [allow.publicApiKey()])
+    .handler(a.handler.function(submitProno)),
+
+  adminPronos: a
+    .mutation()
+    .arguments({ code: a.string().required(), deleteId: a.string() })
+    .returns(a.string())
+    .authorization((allow) => [allow.publicApiKey()])
+    .handler(a.handler.function(adminPronos)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

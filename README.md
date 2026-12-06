@@ -17,6 +17,13 @@ Poussez sur GitHub : Amplify redéploie automatiquement.
 - Annuler une réservation : bouton « Annuler » dans l'espace parents (fonction `admin-cancel`, code vérifié côté serveur).
 - Données dans DynamoDB via AppSync. API publique (clé API, 365 jours) : créer une réservation (une seule par cadeau, imposé par la base) et `reservedGifts` qui ne renvoie que les identifiants des cadeaux pris. API admin : `adminList(code)`.
 
+## Pronostics
+
+- Bouton « Faire mon pronostic » sur l'accueil : prénom, nom et réponses (au départ : fille ou garçon).
+- Ajouter une question : `amplify/functions/shared/pronos-questions.ts` (partagé par le site et le serveur).
+- Anti-robot côté serveur (`submit-prono`) : champ piège invisible + au moins 3 secondes de remplissage.
+- Les réponses sont dans une table DynamoDB dédiée, lisible uniquement via l'espace parents (`admin-pronos`, avec le code), où l'on peut aussi supprimer un pronostic.
+
 ## Développement local
 
 ```bash

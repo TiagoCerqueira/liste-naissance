@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/config.ts","./src/format.ts","./src/gifts.ts","./src/main.tsx","./src/store.ts","./src/components/Admin.tsx","./src/components/GiftCard.tsx","./src/components/Icon.tsx","./src/components/OfferModal.tsx"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/config.ts","./src/format.ts","./src/gifts.ts","./src/main.tsx","./src/store.ts","./src/components/Admin.tsx","./src/components/GiftCard.tsx","./src/components/Icon.tsx","./src/components/OfferModal.tsx","./src/components/PronoModal.tsx"],"version":"5.9.3"}

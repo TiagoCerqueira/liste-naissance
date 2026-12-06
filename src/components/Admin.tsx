@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { gifts } from "../gifts";
-import { adminCancel, adminList, type Offrande } from "../store";
+import { adminCancel, adminList, adminPronos, type Offrande, type Prono } from "../store";
+import { pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
 
 const SESSION_KEY = "liste-naissance-admin";
 
@@ -41,10 +42,22 @@ function CodeGate({ onSubmit, error, busy }: { onSubmit: (code: string) => void;
 export function Admin() {
   const [code, setCode] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? "");
   const [rows, setRows] = useState<Offrande[] | null>(null);
+  const [pronos, setPronos] = useState<Prono[]>([]);
+  const [confirmProno, setConfirmProno] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<string | null>(null);
+
+  const deleteProno = async (id: string) => {
+    try {
+      setPronos(await adminPronos(code, id));
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setConfirmProno(null);
+    }
+  };
 
   const cancel = async (giftId: string) => {
     setCancelling(giftId);
@@ -63,10 +76,11 @@ export function Admin() {
     setBusy(true);
     setError("");
     try {
-      const list = await adminList(c);
+      const [list, pr] = await Promise.all([adminList(c), adminPronos(c)]);
       sessionStorage.setItem(SESSION_KEY, c);
       setCode(c);
       setRows(list);
+      setPronos(pr);
     } catch (e) {
       sessionStorage.removeItem(SESSION_KEY);
       setRows(null);
@@ -140,6 +154,75 @@ export function Admin() {
             ))}
             {!sorted.length && (
               <tr><td colSpan={5} className="p-6 text-center text-taupe">Aucune réservation pour l'instant.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 className="mt-14 font-script text-5xl text-gold-dark">Les pronostics</h2>
+      {pronoQuestions.map((q) => {
+        const total = pronos.filter((p) => p.answers?.[q.id]).length;
+        return (
+          <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
+            <p className="font-medium">{q.label}</p>
+            <div className="mt-3 space-y-2">
+              {q.options.map((o) => {
+                const n = pronos.filter((p) => p.answers?.[q.id] === o.value).length;
+                const pct = total ? Math.round((n / total) * 100) : 0;
+                return (
+                  <div key={o.value}>
+                    <div className="flex justify-between text-sm">
+                      <span>{o.emoji} {o.label}</span>
+                      <span className="text-taupe">{n} · {pct} %</span>
+                    </div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-sand">
+                      <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-gold/40 bg-white/70">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-sand text-xs uppercase tracking-[0.15em] text-taupe">
+            <tr>
+              <th className="p-3">Date</th>
+              <th className="p-3">Qui</th>
+              {pronoQuestions.map((q) => (
+                <th key={q.id} className="p-3">{q.label}</th>
+              ))}
+              <th className="p-3" />
+            </tr>
+          </thead>
+          <tbody>
+            {[...pronos]
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+              .map((p) => (
+                <tr key={p.id} className="border-t border-gold/20">
+                  <td className="whitespace-nowrap p-3 text-taupe">{new Date(p.createdAt).toLocaleDateString("fr-FR")}</td>
+                  <td className="p-3 font-medium">{p.firstName} {p.lastName}</td>
+                  {pronoQuestions.map((q) => {
+                    const o = q.options.find((x) => x.value === p.answers?.[q.id]);
+                    return <td key={q.id} className="p-3">{o ? `${o.emoji ?? ""} ${o.label}` : "–"}</td>;
+                  })}
+                  <td className="whitespace-nowrap p-3 text-right">
+                    {confirmProno === p.id ? (
+                      <span className="inline-flex gap-2">
+                        <button onClick={() => deleteProno(p.id)} className="rounded-full bg-red-500/90 px-3 py-1 text-xs text-white hover:bg-red-600">Oui, supprimer</button>
+                        <button onClick={() => setConfirmProno(null)} className="rounded-full border border-taupe/40 px-3 py-1 text-xs text-taupe">Non</button>
+                      </span>
+                    ) : (
+                      <button onClick={() => setConfirmProno(p.id)} className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand">Supprimer</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            {!pronos.length && (
+              <tr><td colSpan={pronoQuestions.length + 3} className="p-6 text-center text-taupe">Aucun pronostic pour l'instant.</td></tr>
             )}
           </tbody>
         </table>
