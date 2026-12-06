@@ -39,6 +39,8 @@ function CodeGate({ onSubmit, error, busy }: { onSubmit: (code: string) => void;
   );
 }
 
+const TAB_KEY = "liste-naissance-admin-tab";
+
 /** Vue pour Sophie & Tiago : sophie-tiago.fr/la-famille. Le code est vérifié par le serveur. */
 export function Admin() {
   const [code, setCode] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? "");
@@ -50,6 +52,13 @@ export function Admin() {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [tab, setTab] = useState<"cadeaux" | "pronostics">(() =>
+    sessionStorage.getItem(TAB_KEY) === "pronostics" ? "pronostics" : "cadeaux",
+  );
+  const showTab = (t: "cadeaux" | "pronostics") => {
+    setTab(t);
+    sessionStorage.setItem(TAB_KEY, t);
+  };
 
   const deleteProno = async (id: string) => {
     try {
@@ -108,11 +117,35 @@ export function Admin() {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
-      <a href="/" className="text-sm text-taupe underline underline-offset-4">← Retour au site</a>
-      <h1 className="mt-4 font-script text-6xl text-gold-dark">Qui offre quoi</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <a href="/" className="text-sm text-taupe underline underline-offset-4">← Retour au site</a>
+        <button onClick={() => load(code)} className="text-sm text-taupe underline underline-offset-4">{busy ? "…" : "Actualiser"}</button>
+      </div>
+
+      <div role="tablist" className="mt-6 flex gap-2 border-b-2 border-gold/30">
+        {([
+          ["cadeaux", "Cadeaux", rows.length],
+          ["pronostics", "Pronostics", pronos.length],
+        ] as const).map(([id, label, n]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => showTab(id)}
+            className={`-mb-0.5 rounded-t-2xl border-2 border-b-0 px-5 py-2.5 text-sm font-medium uppercase tracking-[0.15em] transition ${
+              tab === id ? "border-gold/60 bg-white text-gold-dark" : "border-transparent text-taupe hover:text-gold-dark"
+            }`}
+          >
+            {label} <span className="ml-1 rounded-full bg-sand px-2 py-0.5 text-xs normal-case tracking-normal">{n}</span>
+          </button>
+        ))}
+      </div>
+
+      {tab === "cadeaux" && (
+      <>
+      <h1 className="mt-8 font-script text-6xl text-gold-dark">Qui offre quoi</h1>
       <p className="mt-2 text-sm text-taupe">
-        {rows.length} réservation{rows.length > 1 ? "s" : ""} sur {gifts.length} cadeaux ·{" "}
-        <button onClick={() => load(code)} className="underline">{busy ? "…" : "Actualiser"}</button>
+        {rows.length} réservation{rows.length > 1 ? "s" : ""} sur {gifts.length} cadeaux
       </p>
       <div className="mt-8 overflow-x-auto rounded-2xl border border-gold/40 bg-white/70">
         <table className="w-full text-left text-sm">
@@ -165,10 +198,13 @@ export function Admin() {
         </table>
       </div>
 
-      <h2 className="mt-14 font-script text-5xl text-gold-dark">Les cadeaux</h2>
       <GiftsManager code={code} gifts={gifts} reservedIds={new Set(rows.map((r) => r.giftId))} onChange={setGifts} />
+      </>
+      )}
 
-      <h2 className="mt-14 font-script text-5xl text-gold-dark">Les pronostics</h2>
+      {tab === "pronostics" && (
+      <>
+      <h1 className="mt-8 font-script text-6xl text-gold-dark">Les pronostics</h1>
       {pronoQuestions.map((q) => {
         if (q.kind === "number") {
           const vals = pronos.map((p) => Number(p.answers?.[q.id])).filter((n) => Number.isFinite(n));
@@ -260,6 +296,8 @@ export function Admin() {
           </tbody>
         </table>
       </div>
+      </>
+      )}
     </div>
   );
 }
