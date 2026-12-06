@@ -5,7 +5,7 @@ Charte graphique reprise du site de mariage (or `#E1B776`, crème `#fefaf2`, tau
 
 ## Modifier le contenu
 
-- **Cadeaux** : `src/gifts.ts` (titre, prix, lien, image).
+- **Cadeaux** : depuis l'espace parents `/la-famille` (ajouter, modifier, supprimer, réordonner ; « Remplir depuis le lien » récupère titre, image et prix). Ils sont stockés dans la table DynamoDB `Cadeaux`. `src/gifts.ts` ne sert plus que de liste de départ (importée automatiquement au premier passage dans l'espace parents, avec les mêmes identifiants).
 - **Réglages** : `src/config.ts` (date prévue pour le compte à rebours).
 
 Poussez sur GitHub : Amplify redéploie automatiquement.

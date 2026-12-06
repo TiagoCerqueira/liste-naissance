@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { gifts } from "../gifts";
-import { adminCancel, adminList, adminPronos, type Offrande, type Prono } from "../store";
+import { gifts as initialGifts, type Gift } from "../gifts";
+import { adminCancel, adminGifts, adminList, adminPronos, type Offrande, type Prono } from "../store";
+import { GiftsManager } from "./GiftsManager";
 import { formatAnswer, pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
 
 const SESSION_KEY = "liste-naissance-admin";
@@ -43,6 +44,7 @@ export function Admin() {
   const [code, setCode] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? "");
   const [rows, setRows] = useState<Offrande[] | null>(null);
   const [pronos, setPronos] = useState<Prono[]>([]);
+  const [gifts, setGifts] = useState<Gift[]>([]);
   const [confirmProno, setConfirmProno] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -77,6 +79,10 @@ export function Admin() {
     setError("");
     try {
       const [list, pr] = await Promise.all([adminList(c), adminPronos(c)]);
+      let g = await adminGifts(c, "list");
+      // Premier passage : on importe la liste d'origine (mêmes identifiants, les réservations restent liées).
+      if (!g.length) g = await adminGifts(c, "seed", initialGifts);
+      setGifts(g);
       sessionStorage.setItem(SESSION_KEY, c);
       setCode(c);
       setRows(list);
@@ -158,6 +164,9 @@ export function Admin() {
           </tbody>
         </table>
       </div>
+
+      <h2 className="mt-14 font-script text-5xl text-gold-dark">Les cadeaux</h2>
+      <GiftsManager code={code} gifts={gifts} reservedIds={new Set(rows.map((r) => r.giftId))} onChange={setGifts} />
 
       <h2 className="mt-14 font-script text-5xl text-gold-dark">Les pronostics</h2>
       {pronoQuestions.map((q) => {

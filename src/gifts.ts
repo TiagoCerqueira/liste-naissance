@@ -1,5 +1,7 @@
 export type Gift = {
   id: string;
+  /** Ordre d'affichage (géré par la base) */
+  order?: number;
   category: string;
   title: string;
   description?: string;

@@ -1,6 +1,7 @@
 import { Amplify } from "aws-amplify";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../amplify/data/resource";
+import { gifts as initialGifts, type Gift } from "./gifts";
 
 export type Offrande = {
   giftId: string;
@@ -119,4 +120,51 @@ export async function adminPronos(code: string, deleteId?: string): Promise<Pron
   const res = await client.mutations.adminPronos({ code, deleteId: deleteId ?? null });
   if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
   return JSON.parse(res.data ?? "[]");
+}
+
+// ---------- Cadeaux (gérés depuis l'espace parents) ----------
+
+
+const LS_GIFTS = "liste-naissance-demo-gifts";
+const readGifts = (): Gift[] => JSON.parse(localStorage.getItem(LS_GIFTS) || "null") ?? [];
+
+/** API publique : la liste des cadeaux. Si la base est encore vide, on garde la liste d'origine du code. */
+export async function listGifts(): Promise<Gift[]> {
+  if (!client) {
+    const g = readGifts();
+    return g.length ? g : initialGifts;
+  }
+  const res = await client.queries.listGifts();
+  if (res.errors?.length) throw new Error(res.errors[0].message);
+  const list = JSON.parse(res.data ?? "[]") as Gift[];
+  return list.length ? list : initialGifts;
+}
+
+export type ProductInfo = { title?: string; description?: string; image?: string; price?: number; merchant?: string; url: string };
+
+/** API admin des cadeaux : list, upsert, delete, seed (base vide → liste d'origine), fetch (infos produit). */
+export async function adminGifts(code: string, action: "list" | "upsert" | "delete" | "seed", payload?: unknown): Promise<Gift[]>;
+export async function adminGifts(code: string, action: "fetch", payload: string): Promise<ProductInfo>;
+export async function adminGifts(code: string, action: string, payload?: unknown): Promise<Gift[] | ProductInfo> {
+  if (!client) {
+    let list = readGifts();
+    if (action === "fetch") throw new Error("Récupération automatique indisponible en mode démo");
+    if (action === "seed" && !list.length) list = (payload as Gift[]).map((g, i) => ({ ...g, order: i * 10 }));
+    if (action === "upsert") {
+      const g = { ...(payload as Gift) };
+      g.id ||= crypto.randomUUID();
+      g.order ??= Date.now();
+      list = list.some((x) => x.id === g.id) ? list.map((x) => (x.id === g.id ? g : x)) : [...list, g];
+    }
+    if (action === "delete") list = list.filter((x) => x.id !== payload);
+    localStorage.setItem(LS_GIFTS, JSON.stringify(list));
+    return [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+  const res = await client.mutations.adminGifts({
+    code,
+    action,
+    payload: payload === undefined ? null : typeof payload === "string" ? payload : JSON.stringify(payload),
+  });
+  if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
+  return JSON.parse(res.data ?? "null");
 }

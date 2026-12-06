@@ -4,6 +4,8 @@ import { adminList } from "../functions/admin-list/resource";
 import { adminCancel } from "../functions/admin-cancel/resource";
 import { submitProno } from "../functions/submit-prono/resource";
 import { adminPronos } from "../functions/admin-pronos/resource";
+import { listGifts } from "../functions/list-gifts/resource";
+import { adminGifts } from "../functions/admin-gifts/resource";
 
 /**
  * Une « Reservation » = un invité qui réserve un cadeau. Une seule réservation par cadeau
@@ -71,6 +73,20 @@ const schema = a.schema({
     .returns(a.string())
     .authorization((allow) => [allow.publicApiKey()])
     .handler(a.handler.function(adminPronos)),
+
+  // Cadeaux (table dédiée, définie dans backend.ts) : lecture publique, gestion depuis l'espace parents.
+  listGifts: a
+    .query()
+    .returns(a.string())
+    .authorization((allow) => [allow.publicApiKey()])
+    .handler(a.handler.function(listGifts)),
+
+  adminGifts: a
+    .mutation()
+    .arguments({ code: a.string().required(), action: a.string().required(), payload: a.string() })
+    .returns(a.string())
+    .authorization((allow) => [allow.publicApiKey()])
+    .handler(a.handler.function(adminGifts)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

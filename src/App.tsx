@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { gifts, type Gift } from "./gifts";
+import { gifts as initialGifts, type Gift } from "./gifts";
 import { useLang, useT } from "./i18n";
 import { LangSwitch } from "./components/LangSwitch";
 import { config } from "./config";
-import { AlreadyReserved, demoMode, listReserved, reserve } from "./store";
+import { AlreadyReserved, demoMode, listGifts, listReserved, reserve } from "./store";
 import { GiftCard } from "./components/GiftCard";
 import { OfferModal } from "./components/OfferModal";
 import { PronoModal } from "./components/PronoModal";
@@ -30,6 +30,7 @@ export default function App() {
   const hash = useHash();
   const t = useT();
   const lang = useLang();
+  const [gifts, setGifts] = useState<Gift[]>([]);
   const [reserved, setReserved] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -39,7 +40,9 @@ export default function App() {
 
   const refresh = useCallback(async () => {
     try {
-      setReserved(new Set(await listReserved()));
+      const [g, r] = await Promise.all([listGifts().catch(() => initialGifts), listReserved()]);
+      setGifts(g);
+      setReserved(new Set(r));
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -56,7 +59,7 @@ export default function App() {
     document.title = t.listPageTitle;
   }, [t]);
 
-  const categories = useMemo(() => ["all", ...new Set(gifts.map((g) => g.category))], []);
+  const categories = useMemo(() => ["all", ...new Set(gifts.map((g) => g.category))], [gifts]);
   const shown = category === "all" ? gifts : gifts.filter((g) => g.category === category);
   const offered = gifts.filter((g) => reserved.has(g.id)).length;
 
