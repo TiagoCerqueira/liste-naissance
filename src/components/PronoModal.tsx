@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { parseAnswer, pronoQuestions, type PronoAnswers } from "../../amplify/functions/shared/pronos-questions";
+import { formatDate, parseAnswer, pronoQuestions, type PronoAnswers } from "../../amplify/functions/shared/pronos-questions";
 import { submitProno } from "../store";
 import { useLang, useT } from "../i18n";
 import { Icon } from "./Icon";
@@ -32,7 +32,13 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
     for (const q of pronoQuestions) {
       const v = parseAnswer(q, answers[q.id]);
       if (v === null) {
-        setError(q.kind === "number" ? t.between(L(q), String(q.min).replace(".", ","), String(q.max), q.unit) : t.pickAnswer(L(q)));
+        const loc = lang === "pt" ? "pt-PT" : "fr-FR";
+        setError(
+          q.kind === "number" ? t.between(L(q), String(q.min).replace(".", ","), String(q.max), q.unit)
+          : q.kind === "date" ? t.dateBetween(L(q), formatDate(q.min, loc), formatDate(q.max, loc))
+          : q.kind === "choice" ? t.pickAnswer(L(q))
+          : t.fillAnswer(L(q)),
+        );
         return;
       }
       parsed[q.id] = v;
@@ -75,6 +81,8 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
               <p className="mt-2 text-sm text-taupe">{t.pronoSecret}</p>
             </div>
 
+            <fieldset className="rounded-2xl border border-gold/40 bg-white/60 p-4">
+              <legend className="px-2 text-xs uppercase tracking-[0.2em] text-taupe">{t.youBlock}</legend>
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="text-sm font-medium">{t.firstName}</span>
@@ -85,6 +93,7 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
                 <input required maxLength={60} value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1 w-full rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30" />
               </label>
             </div>
+            </fieldset>
 
             {/* Pot de miel anti-robot : invisible pour les humains */}
             <input
@@ -98,8 +107,22 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
               className="absolute -left-[9999px] h-0 w-0 opacity-0"
             />
 
+            <fieldset className="space-y-5 rounded-2xl border border-gold/40 bg-white/60 p-4">
+              <legend className="px-2 text-xs uppercase tracking-[0.2em] text-taupe">{t.babyBlock}</legend>
             {pronoQuestions.map((q) =>
-              q.kind === "number" ? (
+              q.kind === "text" || q.kind === "date" || q.kind === "time" ? (
+                <label key={q.id} className="block">
+                  <span className="text-sm font-medium">{L(q)}</span>
+                  <input
+                    type={q.kind}
+                    {...(q.kind === "text" ? { maxLength: q.maxLength, placeholder: (lang === "pt" && q.placeholderPt) || q.placeholder } : {})}
+                    {...(q.kind === "date" ? { min: q.min, max: q.max } : {})}
+                    value={answers[q.id] ?? ""}
+                    onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                    className="mt-1 w-full rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                  />
+                </label>
+              ) : q.kind === "number" ? (
                 <label key={q.id} className="block">
                   <span className="text-sm font-medium">{L(q)}</span>
                   <div className="relative mt-1">
@@ -135,6 +158,7 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
               </fieldset>
               ),
             )}
+            </fieldset>
 
             {error && <p className="text-sm text-red-600">{error}</p>}
 

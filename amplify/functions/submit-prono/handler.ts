@@ -37,7 +37,11 @@ export const handler = async (event: Args): Promise<boolean> => {
   for (const q of pronoQuestions) {
     const v = parseAnswer(q, raw?.[q.id]);
     if (v === null) {
-      throw new Error(q.kind === "number" ? `${q.label} : entre ${q.min} et ${q.max} ${q.unit}` : `Réponse manquante : ${q.label}`);
+      throw new Error(
+        q.kind === "number" ? `${q.label} : entre ${q.min} et ${q.max} ${q.unit}`
+        : q.kind === "date" ? `${q.label} : entre le ${q.min} et le ${q.max}`
+        : `Réponse manquante : ${q.label}`,
+      );
     }
     answers[q.id] = v;
   }

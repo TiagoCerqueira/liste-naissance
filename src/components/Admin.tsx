@@ -206,9 +206,52 @@ export function Admin() {
       <>
       <h1 className="mt-8 font-script text-6xl text-gold-dark">Les pronostics</h1>
       {pronoQuestions.map((q) => {
-        if (q.kind === "number") {
-          const vals = pronos.map((p) => Number(p.answers?.[q.id])).filter((n) => Number.isFinite(n));
-          const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null;
+        if (q.kind === "text") {
+          const counts = new Map<string, { label: string; n: number }>();
+          for (const p of pronos) {
+            const v = String(p.answers?.[q.id] ?? "").trim();
+            if (!v) continue;
+            const k = v.toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const c = counts.get(k) ?? { label: v, n: 0 };
+            c.n++;
+            counts.set(k, c);
+          }
+          const top = [...counts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+          return (
+            <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
+              <p className="font-medium">{q.label}</p>
+              {top.length ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {top.map((c) => (
+                    <span key={c.label} className="rounded-full bg-sand/70 px-3 py-1 text-sm">
+                      {c.label} <span className="text-taupe">× {c.n}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-taupe">Pas encore de réponse.</p>
+              )}
+            </div>
+          );
+        }
+        if (q.kind !== "choice") {
+          const DAY = 86_400_000;
+          const toNum = (v: unknown): number =>
+            q.kind === "date" ? Date.parse(`${v}T00:00:00Z`) / DAY
+            : q.kind === "time" ? (/^(\d{2}):(\d{2})$/.test(String(v)) ? +String(v).slice(0, 2) * 60 + +String(v).slice(3) : NaN)
+            : Number(v);
+          const fromNum = (n: number): unknown =>
+            q.kind === "date" ? new Date(Math.round(n) * DAY).toISOString().slice(0, 10)
+            : q.kind === "time" ? `${String(Math.floor(Math.round(n) / 60)).padStart(2, "0")}:${String(Math.round(n) % 60).padStart(2, "0")}`
+            : n;
+          const vals = pronos
+            .map((p) => p.answers?.[q.id])
+            .filter((v) => v !== undefined && v !== null && v !== "")
+            .map(toNum)
+            .filter((n) => Number.isFinite(n));
+          const avg = vals.length ? fromNum(vals.reduce((x, y) => x + y, 0) / vals.length) : null;
+          const lo = q.kind === "number" ? "Plus petit" : "Plus tôt";
+          const hi = q.kind === "number" ? "Plus grand" : "Plus tard";
           return (
             <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
               <p className="font-medium">{q.label}</p>
@@ -216,11 +259,11 @@ export function Admin() {
                 <div className="mt-3 grid grid-cols-3 gap-3 text-center">
                   {[
                     ["Moyenne", avg],
-                    ["Plus petit", Math.min(...vals)],
-                    ["Plus grand", Math.max(...vals)],
+                    [lo, fromNum(Math.min(...vals))],
+                    [hi, fromNum(Math.max(...vals))],
                   ].map(([l, v]) => (
                     <div key={l as string} className="rounded-xl bg-sand/60 p-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-taupe">{l}</p>
+                      <p className="text-xs uppercase tracking-[0.15em] text-taupe">{String(l)}</p>
                       <p className="mt-1 text-lg font-medium text-gold-dark">{formatAnswer(q, v)}</p>
                     </div>
                   ))}
@@ -260,7 +303,7 @@ export function Admin() {
         <table className="w-full text-left text-sm">
           <thead className="bg-sand text-xs uppercase tracking-[0.15em] text-taupe">
             <tr>
-              <th className="p-3">Date</th>
+              <th className="p-3">Reçu le</th>
               <th className="p-3">Qui</th>
               {pronoQuestions.map((q) => (
                 <th key={q.id} className="p-3">{q.short ?? q.label}</th>
