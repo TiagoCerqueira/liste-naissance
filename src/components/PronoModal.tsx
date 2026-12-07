@@ -189,10 +189,20 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
               className="absolute -left-[9999px] h-0 w-0 opacity-0"
             />
 
+            {/* Le grand pronostic (obligatoire) mis en avant, puis le reste, facultatif */}
+            <fieldset className="space-y-7 rounded-2xl border-2 border-gold bg-sand/70 px-5 pb-7 pt-3 shadow-lg shadow-gold/20 sm:px-7">
+              <legend className="flex items-center gap-2 px-3 font-script text-3xl normal-case tracking-normal text-gold-dark">
+                <Icon name="star" className="h-5 w-5 text-gold" /> {t.mainBlock}
+              </legend>
+              {pronoQuestions.filter((q) => !q.optional && !(q.kind === "text" && q.multiline)).map(field)}
+            </fieldset>
+
             <fieldset className="space-y-7 rounded-2xl border border-gold/40 bg-white/60 px-5 pb-7 pt-3 sm:px-7">
-              <legend className="px-3 text-xs uppercase tracking-[0.25em] text-gold-dark">{t.babyBlock}</legend>
-              <p className="-mt-3 text-sm text-taupe">{t.onlySexRequired}</p>
-            {pronoQuestions.filter((q) => !(q.kind === "text" && q.multiline)).map(field)}
+              <legend className="px-3 text-xs uppercase tracking-[0.25em] text-gold-dark">
+                {t.moreBlock}
+              </legend>
+              <p className="-mt-3 text-sm text-taupe">{t.moreHint}</p>
+              {pronoQuestions.filter((q) => q.optional && !(q.kind === "text" && q.multiline)).map(field)}
             </fieldset>
 
             {pronoQuestions.some((q) => q.kind === "text" && q.multiline) && (
