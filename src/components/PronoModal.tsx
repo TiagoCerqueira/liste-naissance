@@ -55,11 +55,11 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
+    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
-        className="relative max-h-[92vh] w-full max-w-xl animate-fade-up overflow-y-auto rounded-t-3xl border-t-4 border-gold bg-cream px-6 py-8 shadow-2xl sm:px-10 sm:py-10 sm:rounded-3xl sm:border-4 sm:border-gold/60"
+        className="relative max-h-[92dvh] pb-[max(2rem,env(safe-area-inset-bottom))] w-full max-w-xl animate-fade-up overflow-y-auto rounded-t-3xl border-t-4 border-gold bg-cream px-6 pt-8 shadow-2xl sm:px-10 sm:pt-10 sm:pb-10 sm:rounded-3xl sm:border-4 sm:border-gold/60"
         onClick={(e) => e.stopPropagation()}
       >
         <button onClick={onClose} aria-label={t.close} className="absolute right-4 top-4 rounded-full p-2 text-taupe hover:bg-sand">

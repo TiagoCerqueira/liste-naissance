@@ -111,11 +111,11 @@ function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?:
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
+    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
       <form
         onSubmit={save}
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border-t-4 border-gold bg-cream p-6 shadow-2xl sm:rounded-3xl sm:border-4 sm:border-gold/60"
+        className="relative max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border-t-4 border-gold bg-cream p-6 shadow-2xl sm:rounded-3xl sm:border-4 sm:border-gold/60"
       >
         <button type="button" onClick={onClose} aria-label="Fermer" className="absolute right-4 top-4 rounded-full p-2 text-taupe hover:bg-sand">
           <Icon name="close" className="h-5 w-5" />
