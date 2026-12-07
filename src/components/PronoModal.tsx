@@ -59,7 +59,7 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative max-h-[92vh] w-full max-w-lg animate-fade-up overflow-y-auto rounded-t-3xl border-t-4 border-gold bg-cream p-7 shadow-2xl sm:rounded-3xl sm:border-4 sm:border-gold/60"
+        className="relative max-h-[92vh] w-full max-w-xl animate-fade-up overflow-y-auto rounded-t-3xl border-t-4 border-gold bg-cream px-6 py-8 shadow-2xl sm:px-10 sm:py-10 sm:rounded-3xl sm:border-4 sm:border-gold/60"
         onClick={(e) => e.stopPropagation()}
       >
         <button onClick={onClose} aria-label={t.close} className="absolute right-4 top-4 rounded-full p-2 text-taupe hover:bg-sand">
@@ -74,23 +74,23 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
             <button onClick={onClose} className="mt-6 text-sm text-taupe underline underline-offset-4">{t.backToSite}</button>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-5">
+          <form onSubmit={submit} className="space-y-8">
             <div>
               <p className="text-xs uppercase tracking-[0.25em] text-taupe">{t.pronoKicker}</p>
               <h2 className="mt-1 font-script text-4xl text-gold-dark">{t.pronoTitle}</h2>
-              <p className="mt-2 text-sm text-taupe">{t.pronoSecret}</p>
+              <p className="mt-3 text-sm leading-relaxed text-taupe">{t.pronoSecret}</p>
             </div>
 
-            <fieldset className="rounded-2xl border border-gold/40 bg-white/60 p-4">
-              <legend className="px-2 text-xs uppercase tracking-[0.2em] text-taupe">{t.youBlock}</legend>
-            <div className="grid grid-cols-2 gap-3">
+            <fieldset className="rounded-2xl border border-gold/40 bg-white/60 px-5 pb-6 pt-3 sm:px-7">
+              <legend className="px-3 text-xs uppercase tracking-[0.25em] text-gold-dark">{t.youBlock}</legend>
+            <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
                 <span className="text-sm font-medium">{t.firstName}</span>
-                <input required maxLength={60} value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1 w-full rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30" />
+                <input required maxLength={60} value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-2 block min-h-[3.25rem] w-full appearance-none rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30" />
               </label>
               <label className="block">
                 <span className="text-sm font-medium">{t.lastName}</span>
-                <input required maxLength={60} value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1 w-full rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30" />
+                <input required maxLength={60} value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-2 block min-h-[3.25rem] w-full appearance-none rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30" />
               </label>
             </div>
             </fieldset>
@@ -107,8 +107,8 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
               className="absolute -left-[9999px] h-0 w-0 opacity-0"
             />
 
-            <fieldset className="space-y-5 rounded-2xl border border-gold/40 bg-white/60 p-4">
-              <legend className="px-2 text-xs uppercase tracking-[0.2em] text-taupe">{t.babyBlock}</legend>
+            <fieldset className="space-y-7 rounded-2xl border border-gold/40 bg-white/60 px-5 pb-7 pt-3 sm:px-7">
+              <legend className="px-3 text-xs uppercase tracking-[0.25em] text-gold-dark">{t.babyBlock}</legend>
             {pronoQuestions.map((q) =>
               q.kind === "text" || q.kind === "date" || q.kind === "time" ? (
                 <label key={q.id} className="block">
@@ -119,19 +119,19 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
                     {...(q.kind === "date" ? { min: q.min, max: q.max } : {})}
                     value={answers[q.id] ?? ""}
                     onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                    className="mt-2 block min-h-[3.25rem] w-full appearance-none text-left [&::-webkit-date-and-time-value]:text-left rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
                   />
                 </label>
               ) : q.kind === "number" ? (
                 <label key={q.id} className="block">
                   <span className="text-sm font-medium">{L(q)}</span>
-                  <div className="relative mt-1">
+                  <div className="relative mt-2">
                     <input
                       inputMode="decimal"
                       value={answers[q.id] ?? ""}
                       onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value.replace(/[^\d.,]/g, "") }))}
                       placeholder={q.placeholder}
-                      className="w-full rounded-xl border border-gold/50 bg-white px-4 py-3 pr-14 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                      className="block min-h-[3.25rem] w-full rounded-xl border border-gold/50 bg-white px-4 py-3 pr-14 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-taupe">{q.unit}</span>
                   </div>
@@ -139,7 +139,7 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
               ) : (
               <fieldset key={q.id}>
                 <legend className="text-sm font-medium">{L(q)}</legend>
-                <div className="mt-2 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-2 gap-4">
                   {q.options.map((o) => {
                     const on = answers[q.id] === o.value;
                     return (
