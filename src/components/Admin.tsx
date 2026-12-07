@@ -4,6 +4,7 @@ import { adminCancel, adminGifts, adminList, adminPronos, type Offrande, type Pr
 import { GiftsManager } from "./GiftsManager";
 import { formatAnswer, pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
 
+const tableQuestions = pronoQuestions.filter((q) => !(q.kind === "text" && q.multiline));
 const SESSION_KEY = "liste-naissance-admin";
 
 function CodeGate({ onSubmit, error, busy }: { onSubmit: (code: string) => void; error: string; busy: boolean }) {
@@ -206,6 +207,28 @@ export function Admin() {
       <>
       <h1 className="mt-8 font-script text-6xl text-gold-dark">Les pronostics</h1>
       {pronoQuestions.map((q) => {
+        if (q.kind === "text" && q.multiline) {
+          const msgs = [...pronos]
+            .filter((p) => String(p.answers?.[q.id] ?? "").trim())
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+          return (
+            <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
+              <p className="font-medium">Les petits mots pour vous</p>
+              {msgs.length ? (
+                <div className="mt-3 space-y-3">
+                  {msgs.map((p) => (
+                    <blockquote key={p.id} className="rounded-xl bg-sand/50 p-4">
+                      <p className="whitespace-pre-line italic text-ink/85">« {String(p.answers?.[q.id])} »</p>
+                      <footer className="mt-2 text-sm text-taupe">— {p.firstName} {p.lastName}</footer>
+                    </blockquote>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-taupe">Pas encore de petit mot.</p>
+              )}
+            </div>
+          );
+        }
         if (q.kind === "text") {
           const counts = new Map<string, { label: string; n: number }>();
           for (const p of pronos) {
@@ -234,7 +257,7 @@ export function Admin() {
             </div>
           );
         }
-        if (q.kind !== "choice") {
+        if (q.kind !== "choice" && q.kind !== "select") {
           const DAY = 86_400_000;
           const toNum = (v: unknown): number =>
             q.kind === "date" ? Date.parse(`${v}T00:00:00Z`) / DAY
@@ -305,7 +328,7 @@ export function Admin() {
             <tr>
               <th className="p-3">Reçu le</th>
               <th className="p-3">Qui</th>
-              {pronoQuestions.map((q) => (
+              {tableQuestions.map((q) => (
                 <th key={q.id} className="p-3">{q.short ?? q.label}</th>
               ))}
               <th className="p-3" />
@@ -318,7 +341,7 @@ export function Admin() {
                 <tr key={p.id} className="border-t border-gold/20">
                   <td className="whitespace-nowrap p-3 text-taupe">{new Date(p.createdAt).toLocaleDateString("fr-FR")}</td>
                   <td className="p-3 font-medium">{p.firstName} {p.lastName}</td>
-                  {pronoQuestions.map((q) => (
+                  {tableQuestions.map((q) => (
                     <td key={q.id} className="whitespace-nowrap p-3">{formatAnswer(q, p.answers?.[q.id])}</td>
                   ))}
                   <td className="whitespace-nowrap p-3 text-right">
@@ -334,7 +357,7 @@ export function Admin() {
                 </tr>
               ))}
             {!pronos.length && (
-              <tr><td colSpan={pronoQuestions.length + 3} className="p-6 text-center text-taupe">Aucun pronostic pour l'instant.</td></tr>
+              <tr><td colSpan={tableQuestions.length + 3} className="p-6 text-center text-taupe">Aucun pronostic pour l'instant.</td></tr>
             )}
           </tbody>
         </table>

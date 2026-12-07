@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
-import { parseAnswer, pronoQuestions, type PronoAnswers } from "../shared/pronos-questions";
+import { isEmpty, parseAnswer, pronoQuestions, type PronoAnswers } from "../shared/pronos-questions";
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
@@ -35,6 +35,7 @@ export const handler = async (event: Args): Promise<boolean> => {
   }
   const answers: PronoAnswers = {};
   for (const q of pronoQuestions) {
+    if (q.optional && isEmpty(raw?.[q.id])) continue;
     const v = parseAnswer(q, raw?.[q.id]);
     if (v === null) {
       throw new Error(

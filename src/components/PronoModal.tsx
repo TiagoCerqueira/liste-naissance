@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { formatDate, parseAnswer, pronoQuestions, type PronoAnswers } from "../../amplify/functions/shared/pronos-questions";
+import { formatDate, isEmpty, parseAnswer, pronoQuestions, type PronoAnswers, type PronoQuestion } from "../../amplify/functions/shared/pronos-questions";
 import { submitProno } from "../store";
 import { useLang, useT } from "../i18n";
 import { Icon } from "./Icon";
@@ -26,17 +26,99 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
     };
   }, [onClose]);
 
+  const inputCls = "mt-2 block min-h-[3.25rem] w-full appearance-none rounded-xl border border-gold/50 bg-white px-4 py-3 text-left outline-none focus:border-gold focus:ring-2 focus:ring-gold/30";
+  const opt = (q: PronoQuestion) => (q.optional && q.kind === "text" && q.multiline ? <span className="font-light text-taupe"> {t.optional}</span> : null);
+  const field = (q: PronoQuestion) =>
+    q.kind === "text" && q.multiline ? (
+      <label key={q.id} className="block">
+        <span className="text-sm font-medium">{L(q)}{opt(q)}</span>
+        <textarea
+          rows={4}
+          maxLength={q.maxLength}
+          placeholder={(lang === "pt" && q.placeholderPt) || q.placeholder}
+          value={answers[q.id] ?? ""}
+          onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+          className={inputCls + " resize-y leading-relaxed"}
+        />
+      </label>
+    ) : q.kind === "select" ? (
+      <label key={q.id} className="block">
+        <span className="text-sm font-medium">{L(q)}{opt(q)}</span>
+        <div className="relative">
+          <select
+            value={answers[q.id] ?? ""}
+            onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+            className={inputCls + " pr-12 " + (answers[q.id] ? "" : "text-taupe")}
+          >
+            <option value="" disabled>{t.choose}</option>
+            {q.options.map((o) => (
+              <option key={o.value} value={o.value} className="text-ink">{o.emoji ? `${o.emoji} ` : ""}{L(o)}</option>
+            ))}
+          </select>
+          <span className="pointer-events-none absolute right-4 top-1/2 mt-1 -translate-y-1/2 text-gold-dark">▾</span>
+        </div>
+      </label>
+    ) : (
+      q.kind === "text" || q.kind === "date" || q.kind === "time" ? (
+                <label key={q.id} className="block">
+                  <span className="text-sm font-medium">{L(q)}</span>
+                  <input
+                    type={q.kind}
+                    {...(q.kind === "text" ? { maxLength: q.maxLength, placeholder: (lang === "pt" && q.placeholderPt) || q.placeholder } : {})}
+                    {...(q.kind === "date" ? { min: q.min, max: q.max } : {})}
+                    value={answers[q.id] ?? ""}
+                    onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                    className="mt-2 block min-h-[3.25rem] w-full appearance-none text-left [&::-webkit-date-and-time-value]:text-left rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                  />
+                </label>
+              ) : q.kind === "number" ? (
+                <label key={q.id} className="block">
+                  <span className="text-sm font-medium">{L(q)}</span>
+                  <div className="relative mt-2">
+                    <input
+                      inputMode="decimal"
+                      value={answers[q.id] ?? ""}
+                      onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value.replace(/[^\d.,]/g, "") }))}
+                      placeholder={q.placeholder}
+                      className="block min-h-[3.25rem] w-full rounded-xl border border-gold/50 bg-white px-4 py-3 pr-14 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
+                    />
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-taupe">{q.unit}</span>
+                  </div>
+                </label>
+              ) : (
+              <fieldset key={q.id}>
+                <legend className="text-sm font-medium">{L(q)}</legend>
+                <div className="mt-3 grid grid-cols-2 gap-4">
+                  {q.options.map((o) => {
+                    const on = answers[q.id] === o.value;
+                    return (
+                      <button
+                        type="button"
+                        key={o.value}
+                        onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.value }))}
+                        className={`rounded-2xl border-2 px-4 py-5 text-center transition ${on ? "border-gold bg-gold text-white shadow-lg shadow-gold/30" : "border-gold/40 bg-white hover:bg-sand"}`}
+                      >
+                        {o.emoji && <span className="block text-3xl">{o.emoji}</span>}
+                        <span className="mt-1 block font-medium">{L(o)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+      ));
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const parsed: PronoAnswers = {};
     for (const q of pronoQuestions) {
+      if (q.optional && isEmpty(answers[q.id])) continue;
       const v = parseAnswer(q, answers[q.id]);
       if (v === null) {
         const loc = lang === "pt" ? "pt-PT" : "fr-FR";
         setError(
           q.kind === "number" ? t.between(L(q), String(q.min).replace(".", ","), String(q.max), q.unit)
           : q.kind === "date" ? t.dateBetween(L(q), formatDate(q.min, loc), formatDate(q.max, loc))
-          : q.kind === "choice" ? t.pickAnswer(L(q))
+          : q.kind === "choice" || q.kind === "select" ? t.pickAnswer(L(q))
           : t.fillAnswer(L(q)),
         );
         return;
@@ -109,56 +191,16 @@ export function PronoModal({ onClose }: { onClose: () => void }) {
 
             <fieldset className="space-y-7 rounded-2xl border border-gold/40 bg-white/60 px-5 pb-7 pt-3 sm:px-7">
               <legend className="px-3 text-xs uppercase tracking-[0.25em] text-gold-dark">{t.babyBlock}</legend>
-            {pronoQuestions.map((q) =>
-              q.kind === "text" || q.kind === "date" || q.kind === "time" ? (
-                <label key={q.id} className="block">
-                  <span className="text-sm font-medium">{L(q)}</span>
-                  <input
-                    type={q.kind}
-                    {...(q.kind === "text" ? { maxLength: q.maxLength, placeholder: (lang === "pt" && q.placeholderPt) || q.placeholder } : {})}
-                    {...(q.kind === "date" ? { min: q.min, max: q.max } : {})}
-                    value={answers[q.id] ?? ""}
-                    onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
-                    className="mt-2 block min-h-[3.25rem] w-full appearance-none text-left [&::-webkit-date-and-time-value]:text-left rounded-xl border border-gold/50 bg-white px-4 py-3 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                  />
-                </label>
-              ) : q.kind === "number" ? (
-                <label key={q.id} className="block">
-                  <span className="text-sm font-medium">{L(q)}</span>
-                  <div className="relative mt-2">
-                    <input
-                      inputMode="decimal"
-                      value={answers[q.id] ?? ""}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value.replace(/[^\d.,]/g, "") }))}
-                      placeholder={q.placeholder}
-                      className="block min-h-[3.25rem] w-full rounded-xl border border-gold/50 bg-white px-4 py-3 pr-14 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30"
-                    />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-taupe">{q.unit}</span>
-                  </div>
-                </label>
-              ) : (
-              <fieldset key={q.id}>
-                <legend className="text-sm font-medium">{L(q)}</legend>
-                <div className="mt-3 grid grid-cols-2 gap-4">
-                  {q.options.map((o) => {
-                    const on = answers[q.id] === o.value;
-                    return (
-                      <button
-                        type="button"
-                        key={o.value}
-                        onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.value }))}
-                        className={`rounded-2xl border-2 px-4 py-5 text-center transition ${on ? "border-gold bg-gold text-white shadow-lg shadow-gold/30" : "border-gold/40 bg-white hover:bg-sand"}`}
-                      >
-                        {o.emoji && <span className="block text-3xl">{o.emoji}</span>}
-                        <span className="mt-1 block font-medium">{L(o)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              ),
-            )}
+              <p className="-mt-3 text-sm text-taupe">{t.onlySexRequired}</p>
+            {pronoQuestions.filter((q) => !(q.kind === "text" && q.multiline)).map(field)}
             </fieldset>
+
+            {pronoQuestions.some((q) => q.kind === "text" && q.multiline) && (
+              <fieldset className="space-y-7 rounded-2xl border border-gold/40 bg-white/60 px-5 pb-7 pt-3 sm:px-7">
+                <legend className="px-3 text-xs uppercase tracking-[0.25em] text-gold-dark">{t.parentsBlock}</legend>
+                {pronoQuestions.filter((q) => q.kind === "text" && q.multiline).map(field)}
+              </fieldset>
+            )}
 
             {error && <p className="text-sm text-red-600">{error}</p>}
 
