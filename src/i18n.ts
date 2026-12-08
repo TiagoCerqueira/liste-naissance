@@ -116,6 +116,9 @@ export const dict = {
     pronoGame: "Le jeu des pronostics",
     pronoGameText: "Fille ou garçon ? Quel prénom ? Quel jour, à quelle heure, combien pèsera-t-il ou elle ? Faites vos paris : réponse à la naissance !",
     pageTitle: "Bébé arrive ! · Sophie & Tiago",
+    buildingTitle: "Patience…",
+    building: "La liste de naissance est en cours de construction.",
+    buildingSoon: "Revenez très bientôt, nous préparons tout avec amour.",
     listPageTitle: "Liste de naissance · Sophie & Tiago",
   },
   pt: {
@@ -191,6 +194,9 @@ export const dict = {
     pronoGame: "O jogo dos palpites",
     pronoGameText: "Menina ou menino? Que nome? Que dia, a que horas, quanto vai pesar? Façam as vossas apostas: a resposta chega com o nascimento!",
     pageTitle: "Vem aí um bebé! · Sophie & Tiago",
+    buildingTitle: "Paciência…",
+    building: "A lista de nascimento está em construção.",
+    buildingSoon: "Voltem muito em breve, estamos a preparar tudo com carinho.",
     listPageTitle: "Lista de nascimento · Sophie & Tiago",
   },
 };
