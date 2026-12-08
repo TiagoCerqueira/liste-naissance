@@ -135,7 +135,12 @@ export function Admin() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <a href="/" className="text-sm text-taupe underline underline-offset-4">← Retour au site</a>
+        <a
+          href={`/?apercu=${config.motApercu}`}
+          className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-medium uppercase tracking-[0.15em] text-white shadow shadow-gold/30 transition hover:bg-gold-dark"
+        >
+          ← Voir la liste
+        </a>
         <button onClick={() => load(code)} className="text-sm text-taupe underline underline-offset-4">{busy ? "…" : "Actualiser"}</button>
       </div>
 
@@ -147,8 +152,8 @@ export function Admin() {
               {settings.enConstruction
                 ? "Activé : les visiteurs de la liste voient seulement « La liste de naissance est en cours de construction ». "
                 : "Désactivé : la liste est visible par tout le monde. "}
-              /pronostics reste toujours ouvert. Pour voir la vraie liste sur votre téléphone pendant la construction,
-              ouvrez une fois <span className="whitespace-nowrap font-medium">/?apercu={config.motApercu}</span>.
+              /pronostics reste toujours ouvert. Le bouton « Voir la liste » ci-dessus vous montre la vraie liste
+              même pendant la construction (cet appareil s'en souvient).
             </p>
           </div>
           <button
