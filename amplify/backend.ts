@@ -9,8 +9,12 @@ import { submitProno } from "./functions/submit-prono/resource";
 import { adminPronos } from "./functions/admin-pronos/resource";
 import { listGifts } from "./functions/list-gifts/resource";
 import { adminGifts } from "./functions/admin-gifts/resource";
+import { siteSettings } from "./functions/site-settings/resource";
+import { adminSettings } from "./functions/admin-settings/resource";
 
-const backend = defineBackend({ data, reservedGifts, adminList, adminCancel, submitProno, adminPronos, listGifts, adminGifts });
+const backend = defineBackend({
+  data, reservedGifts, adminList, adminCancel, submitProno, adminPronos, listGifts, adminGifts, siteSettings, adminSettings,
+});
 
 // Les fonctions accèdent directement à la table des réservations (admin-cancel peut supprimer).
 const table = backend.data.resources.tables["Reservation"];
@@ -40,3 +44,13 @@ const giftsTable = new Table(backend.data.stack, "Cadeaux", {
 giftsTable.grantReadData(backend.listGifts.resources.lambda);
 giftsTable.grantReadWriteData(backend.adminGifts.resources.lambda);
 for (const fn of [backend.listGifts, backend.adminGifts]) fn.addEnvironment("GIFTS_TABLE", giftsTable.tableName);
+
+// Table des réglages du site (« en construction »…) : lecture publique, écriture avec le code parents.
+const settingsTable = new Table(backend.data.stack, "Reglages", {
+  partitionKey: { name: "id", type: AttributeType.STRING },
+  billingMode: BillingMode.PAY_PER_REQUEST,
+  removalPolicy: RemovalPolicy.RETAIN,
+});
+settingsTable.grantReadData(backend.siteSettings.resources.lambda);
+settingsTable.grantReadWriteData(backend.adminSettings.resources.lambda);
+for (const fn of [backend.siteSettings, backend.adminSettings]) fn.addEnvironment("SETTINGS_TABLE", settingsTable.tableName);

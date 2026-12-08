@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Dots } from "./components/Loader";
 import { gifts as initialGifts, type Gift } from "./gifts";
 import { useLang, useT } from "./i18n";
 import { LangSwitch } from "./components/LangSwitch";
@@ -163,6 +164,11 @@ export default function App() {
           ))}
         </div>
 
+        {loading && (
+          <div className="mt-16 flex justify-center">
+            <Dots />
+          </div>
+        )}
         <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((g) => (
             <GiftCard key={g.id} gift={g} lang={lang} reserved={reserved.has(g.id)} onOffer={setSelected} />

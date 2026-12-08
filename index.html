@@ -8,9 +8,24 @@
     <meta name="description" content="Sophie & Tiago attendent un bébé !" />
     <meta property="og:title" content="Bébé arrive ! · Sophie & Tiago" />
     <title>Liste de naissance · Sophie & Tiago</title>
+    <style>
+      body { margin: 0; background: #fefaf2; }
+      .ld-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(225,183,118,.15); border-top-color: #E1B776; animation: ld-spin 1.4s linear infinite; }
+      .ld-breathe { animation: ld-breathe 1.4s ease-in-out infinite; }
+      @keyframes ld-spin { to { transform: rotate(360deg) } }
+      @keyframes ld-breathe { 0%,100% { opacity: .35; transform: scale(.85) } 50% { opacity: 1; transform: scale(1) } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Écran de chargement affiché avant que le JavaScript ne démarre (remplacé par React). -->
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#f6ecd9 0%,#fefaf2 65%)">
+        <div style="position:relative;width:128px;height:128px;display:flex;align-items:center;justify-content:center">
+          <span class="ld-ring"></span>
+          <img src="/logo-dore.svg" alt="" width="80" height="80" class="ld-breathe" />
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

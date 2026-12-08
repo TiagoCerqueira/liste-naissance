@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { gifts as initialGifts, type Gift } from "../gifts";
-import { adminCancel, adminGifts, adminList, adminPronos, type Offrande, type Prono } from "../store";
+import { adminCancel, adminGifts, adminList, adminPronos, adminSettings, type Offrande, type Prono, type SiteSettings } from "../store";
+import { config } from "../config";
 import { GiftsManager } from "./GiftsManager";
 import { formatAnswer, pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
 
@@ -48,6 +49,8 @@ export function Admin() {
   const [rows, setRows] = useState<Offrande[] | null>(null);
   const [pronos, setPronos] = useState<Prono[]>([]);
   const [gifts, setGifts] = useState<Gift[]>([]);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
   const [confirmProno, setConfirmProno] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -84,11 +87,24 @@ export function Admin() {
     }
   };
 
+  const toggleConstruction = async () => {
+    if (!settings) return;
+    setSavingSettings(true);
+    try {
+      setSettings(await adminSettings(code, { enConstruction: !settings.enConstruction }));
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   const load = useCallback(async (c: string) => {
     setBusy(true);
     setError("");
     try {
-      const [list, pr] = await Promise.all([adminList(c), adminPronos(c)]);
+      const [list, pr, st] = await Promise.all([adminList(c), adminPronos(c), adminSettings(c)]);
+      setSettings(st);
       let g = await adminGifts(c, "list");
       // Premier passage : on importe la liste d'origine (mêmes identifiants, les réservations restent liées).
       if (!g.length) g = await adminGifts(c, "seed", initialGifts);
@@ -122,6 +138,31 @@ export function Admin() {
         <a href="/" className="text-sm text-taupe underline underline-offset-4">← Retour au site</a>
         <button onClick={() => load(code)} className="text-sm text-taupe underline underline-offset-4">{busy ? "…" : "Actualiser"}</button>
       </div>
+
+      {settings && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
+          <div className="max-w-xl">
+            <p className="font-medium text-ink">Liste « en construction »</p>
+            <p className="mt-1 text-sm text-taupe">
+              {settings.enConstruction
+                ? "Activé : les visiteurs de la liste voient seulement « La liste de naissance est en cours de construction ». "
+                : "Désactivé : la liste est visible par tout le monde. "}
+              /pronostics reste toujours ouvert. Pour voir la vraie liste sur votre téléphone pendant la construction,
+              ouvrez une fois <span className="whitespace-nowrap font-medium">/?apercu={config.motApercu}</span>.
+            </p>
+          </div>
+          <button
+            role="switch"
+            aria-checked={settings.enConstruction}
+            disabled={savingSettings}
+            onClick={toggleConstruction}
+            className={`relative h-8 w-14 shrink-0 rounded-full transition disabled:opacity-50 ${settings.enConstruction ? "bg-gold" : "bg-taupe/40"}`}
+          >
+            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${settings.enConstruction ? "left-7" : "left-1"}`} />
+            <span className="sr-only">Liste en construction</span>
+          </button>
+        </div>
+      )}
 
       <div role="tablist" className="mt-6 flex gap-2 border-b-2 border-gold/30">
         {([

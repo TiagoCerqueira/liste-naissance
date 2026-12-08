@@ -168,3 +168,30 @@ export async function adminGifts(code: string, action: string, payload?: unknown
   if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
   return JSON.parse(res.data ?? "null");
 }
+
+// ---------- Réglages du site (modifiables depuis l'espace parents) ----------
+
+export type SiteSettings = { enConstruction: boolean };
+const DEFAULT_SETTINGS: SiteSettings = { enConstruction: true };
+const LS_SETTINGS = "liste-naissance-demo-settings";
+const readSettingsLocal = (): SiteSettings => ({ ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}") });
+
+/** API publique : réglages du site. */
+export async function getSiteSettings(): Promise<SiteSettings> {
+  if (!client) return readSettingsLocal();
+  const res = await client.queries.siteSettings();
+  if (res.errors?.length) throw new Error(res.errors[0].message);
+  return { ...DEFAULT_SETTINGS, ...JSON.parse(res.data ?? "{}") };
+}
+
+/** API admin : lit (sans patch) ou modifie les réglages du site. */
+export async function adminSettings(code: string, patch?: Partial<SiteSettings>): Promise<SiteSettings> {
+  if (!client) {
+    const next = { ...readSettingsLocal(), ...patch };
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(next));
+    return next;
+  }
+  const res = await client.mutations.adminSettings({ code, payload: patch ? JSON.stringify(patch) : null });
+  if (res.errors?.length) throw new Error(/Code incorrect/.test(res.errors[0].message) ? "Code incorrect" : res.errors[0].message);
+  return { ...DEFAULT_SETTINGS, ...JSON.parse(res.data ?? "{}") };
+}

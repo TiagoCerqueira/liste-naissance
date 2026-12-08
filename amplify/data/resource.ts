@@ -6,6 +6,8 @@ import { submitProno } from "../functions/submit-prono/resource";
 import { adminPronos } from "../functions/admin-pronos/resource";
 import { listGifts } from "../functions/list-gifts/resource";
 import { adminGifts } from "../functions/admin-gifts/resource";
+import { siteSettings } from "../functions/site-settings/resource";
+import { adminSettings } from "../functions/admin-settings/resource";
 
 /**
  * Une « Reservation » = un invité qui réserve un cadeau. Une seule réservation par cadeau
@@ -87,6 +89,20 @@ const schema = a.schema({
     .returns(a.string())
     .authorization((allow) => [allow.publicApiKey()])
     .handler(a.handler.function(adminGifts)),
+
+  // Réglages du site (ex. « en construction ») : lecture publique, modification depuis l'espace parents.
+  siteSettings: a
+    .query()
+    .returns(a.string())
+    .authorization((allow) => [allow.publicApiKey()])
+    .handler(a.handler.function(siteSettings)),
+
+  adminSettings: a
+    .mutation()
+    .arguments({ code: a.string().required(), payload: a.string() })
+    .returns(a.string())
+    .authorization((allow) => [allow.publicApiKey()])
+    .handler(a.handler.function(adminSettings)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

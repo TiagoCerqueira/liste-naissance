@@ -119,6 +119,9 @@ export const dict = {
     buildingTitle: "Patience…",
     building: "La liste de naissance est en cours de construction.",
     buildingSoon: "Revenez très bientôt, nous préparons tout avec amour.",
+    notFoundTitle: "Page introuvable",
+    notFoundText: "Cette page s'est cachée sous la couette… Elle n'existe pas ou a changé d'adresse.",
+    notFoundBack: "Retour à l'accueil",
     listPageTitle: "Liste de naissance · Sophie & Tiago",
   },
   pt: {
@@ -197,6 +200,9 @@ export const dict = {
     buildingTitle: "Paciência…",
     building: "A lista de nascimento está em construção.",
     buildingSoon: "Voltem muito em breve, estamos a preparar tudo com carinho.",
+    notFoundTitle: "Página não encontrada",
+    notFoundText: "Esta página escondeu-se debaixo do edredão… Não existe ou mudou de endereço.",
+    notFoundBack: "Voltar ao início",
     listPageTitle: "Lista de nascimento · Sophie & Tiago",
   },
 };
