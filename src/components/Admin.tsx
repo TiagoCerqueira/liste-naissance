@@ -130,6 +130,16 @@ export function Admin() {
   if (!rows) return <CodeGate onSubmit={load} error={error} busy={busy} />;
 
   const sorted = [...rows].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+  const sortedPronos = [...pronos].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const pronoDelete = (id: string) =>
+    confirmProno === id ? (
+      <span className="inline-flex gap-2">
+        <button onClick={() => deleteProno(id)} className="rounded-full bg-red-500/90 px-3 py-1 text-xs text-white hover:bg-red-600">Oui, supprimer</button>
+        <button onClick={() => setConfirmProno(null)} className="rounded-full border border-taupe/40 px-3 py-1 text-xs text-taupe">Non</button>
+      </span>
+    ) : (
+      <button onClick={() => setConfirmProno(id)} className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand">Supprimer</button>
+    );
   const title = (id: string) => gifts.find((g) => g.id === id)?.title ?? id;
 
   return (
@@ -368,7 +378,32 @@ export function Admin() {
         );
       })}
 
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-gold/40 bg-white/70">
+      {/* Téléphone : une carte par pronostic */}
+      <div className="mt-6 space-y-3 md:hidden">
+        {sortedPronos.map((p) => (
+          <div key={p.id} className="rounded-2xl border border-gold/40 bg-white/70 p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="font-medium">{p.firstName} {p.lastName}</p>
+              <p className="shrink-0 text-xs text-taupe">{new Date(p.createdAt).toLocaleDateString("fr-FR")}</p>
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {tableQuestions
+                .filter((q) => { const v = p.answers?.[q.id]; return v !== undefined && v !== null && v !== ""; })
+                .map((q) => (
+                  <div key={q.id} className="min-w-0">
+                    <dt className="text-[11px] uppercase tracking-[0.12em] text-taupe">{q.short ?? q.label}</dt>
+                    <dd className="break-words">{formatAnswer(q, p.answers?.[q.id])}</dd>
+                  </div>
+                ))}
+            </dl>
+            <div className="mt-3 flex justify-end">{pronoDelete(p.id)}</div>
+          </div>
+        ))}
+        {!pronos.length && <p className="rounded-2xl border border-gold/40 bg-white/70 p-6 text-center text-sm text-taupe">Aucun pronostic pour l'instant.</p>}
+      </div>
+
+      {/* Ordinateur : tableau complet */}
+      <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-gold/40 bg-white/70 md:block">
         <table className="w-full text-left text-sm">
           <thead className="bg-sand text-xs uppercase tracking-[0.15em] text-taupe">
             <tr>
@@ -381,9 +416,7 @@ export function Admin() {
             </tr>
           </thead>
           <tbody>
-            {[...pronos]
-              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-              .map((p) => (
+            {sortedPronos.map((p) => (
                 <tr key={p.id} className="border-t border-gold/20">
                   <td className="whitespace-nowrap p-3 text-taupe">{new Date(p.createdAt).toLocaleDateString("fr-FR")}</td>
                   <td className="p-3 font-medium">{p.firstName} {p.lastName}</td>
@@ -391,14 +424,7 @@ export function Admin() {
                     <td key={q.id} className="whitespace-nowrap p-3">{formatAnswer(q, p.answers?.[q.id])}</td>
                   ))}
                   <td className="whitespace-nowrap p-3 text-right">
-                    {confirmProno === p.id ? (
-                      <span className="inline-flex gap-2">
-                        <button onClick={() => deleteProno(p.id)} className="rounded-full bg-red-500/90 px-3 py-1 text-xs text-white hover:bg-red-600">Oui, supprimer</button>
-                        <button onClick={() => setConfirmProno(null)} className="rounded-full border border-taupe/40 px-3 py-1 text-xs text-taupe">Non</button>
-                      </span>
-                    ) : (
-                      <button onClick={() => setConfirmProno(p.id)} className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand">Supprimer</button>
-                    )}
+                    {pronoDelete(p.id)}
                   </td>
                 </tr>
               ))}
