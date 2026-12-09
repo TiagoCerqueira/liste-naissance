@@ -23,3 +23,15 @@
 Pour un site de cette taille (quelques centaines de visites), Amplify Hosting + AppSync + DynamoDB
 reste dans l'offre gratuite / les crédits AWS des nouveaux comptes, puis coûte quelques centimes par mois au plus.
 Astuce : créez une alerte de budget à 1 € dans **Billing > Budgets**.
+
+## Sauvegarde des données
+
+- **E-mail automatique** (fonction `backup-email`) : chaque matin vers 8 h, si quelque chose a changé
+  (et au moins une fois par semaine), un e-mail part avec un fichier `sauvegarde-AAAA-MM-JJ.json`
+  (cadeaux, réservations, pronostics, réglages). L'adresse se règle dans la console Amplify :
+  *Hosting > Environment variables* → `BACKUP_EMAIL`, puis redéployer. Au premier passage, AWS envoie
+  un e-mail de confirmation à cette adresse : cliquer sur le lien. L'expéditeur devient
+  `sauvegarde@sophie-tiago.fr` une fois le domaine validé par SES (DKIM posé automatiquement dans Route 53).
+- **Restauration à un instant précis** (PITR DynamoDB, 35 jours) sur les 4 tables : console DynamoDB >
+  table > *Backups* > *Restore to point in time* (crée une nouvelle table).
+- Coût estimé : quelques centimes par an (données de quelques Ko).
