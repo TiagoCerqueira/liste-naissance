@@ -171,7 +171,13 @@ export async function adminGifts(code: string, action: string, payload?: unknown
 
 // ---------- Réglages du site (modifiables depuis l'espace parents) ----------
 
-export type SiteSettings = { enConstruction: boolean };
+export type NotifSettings = { enabled: boolean; topic: string };
+/** `notif` (sujet ntfy des notifications téléphone) n'est renvoyé qu'à l'espace parents. */
+export type SiteSettings = { enConstruction: boolean; notif?: NotifSettings | null };
+export type AdminSettingsPatch = {
+  enConstruction?: boolean;
+  notif?: { enabled?: boolean; test?: boolean; newTopic?: boolean };
+};
 const DEFAULT_SETTINGS: SiteSettings = { enConstruction: true };
 const LS_SETTINGS = "liste-naissance-demo-settings";
 const readSettingsLocal = (): SiteSettings => ({ ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}") });
@@ -185,9 +191,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 }
 
 /** API admin : lit (sans patch) ou modifie les réglages du site. */
-export async function adminSettings(code: string, patch?: Partial<SiteSettings>): Promise<SiteSettings> {
+export async function adminSettings(code: string, patch?: AdminSettingsPatch): Promise<SiteSettings> {
   if (!client) {
-    const next = { ...readSettingsLocal(), ...patch };
+    const next = { ...readSettingsLocal(), ...(typeof patch?.enConstruction === "boolean" ? { enConstruction: patch.enConstruction } : {}) };
     localStorage.setItem(LS_SETTINGS, JSON.stringify(next));
     return next;
   }

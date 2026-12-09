@@ -3,6 +3,7 @@ import { gifts as initialGifts, type Gift } from "../gifts";
 import { adminCancel, adminGifts, adminList, adminPronos, adminSettings, type Offrande, type Prono, type SiteSettings } from "../store";
 import { config } from "../config";
 import { GiftsManager } from "./GiftsManager";
+import { NotifPanel } from "./NotifPanel";
 import { formatAnswer, pronoQuestions } from "../../amplify/functions/shared/pronos-questions";
 
 const tableQuestions = pronoQuestions.filter((q) => !(q.kind === "text" && q.multiline));
@@ -178,6 +179,8 @@ export function Admin() {
           </button>
         </div>
       )}
+
+      {settings && <NotifPanel code={code} settings={settings} onChange={setSettings} />}
 
       <div role="tablist" className="mt-6 flex gap-2 border-b-2 border-gold/30">
         {([
