@@ -286,30 +286,57 @@ export function Admin() {
           );
         }
         if (q.kind === "text") {
-          const counts = new Map<string, { label: string; n: number }>();
-          for (const p of pronos) {
-            const v = String(p.answers?.[q.id] ?? "").trim();
-            if (!v) continue;
-            const k = v.toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-            const c = counts.get(k) ?? { label: v, n: 0 };
-            c.n++;
-            counts.set(k, c);
+          const tally = (list: typeof pronos) => {
+            const counts = new Map<string, { label: string; n: number }>();
+            for (const p of list) {
+              const v = String(p.answers?.[q.id] ?? "").trim();
+              if (!v) continue;
+              const k = v.toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+              const c = counts.get(k) ?? { label: v, n: 0 };
+              c.n++;
+              counts.set(k, c);
+            }
+            return [...counts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, "fr"));
+          };
+          const chips = (top: ReturnType<typeof tally>) => (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {top.map((c) => (
+                <span key={c.label} className="rounded-full bg-sand/70 px-3 py-1 text-sm">
+                  {c.label} <span className="text-taupe">× {c.n}</span>
+                </span>
+              ))}
+            </div>
+          );
+          const by = q.groupBy ? pronoQuestions.find((x) => x.id === q.groupBy) : undefined;
+          if (by && (by.kind === "choice" || by.kind === "select")) {
+            const groups = by.options.map((o) => ({
+              key: o.value,
+              title: `${o.emoji ?? ""} ${q.short ?? q.label}s ${o.value === "fille" ? "de fille" : o.value === "garcon" ? "de garçon" : `· ${o.label}`}`.trim(),
+              top: tally(pronos.filter((p) => p.answers?.[by.id] === o.value)),
+            }));
+            const others = tally(pronos.filter((p) => !by.options.some((o) => o.value === p.answers?.[by.id])));
+            if (others.length) groups.push({ key: "_autres", title: "Sans sexe indiqué", top: others });
+            return (
+              <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
+                <p className="font-medium">{q.label}</p>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  {groups.map((g) => (
+                    <div key={g.key} className="rounded-xl bg-white/60 p-4 ring-1 ring-gold/20">
+                      <p className="text-xs uppercase tracking-[0.15em] text-taupe">
+                        {g.title} <span className="normal-case tracking-normal">({g.top.reduce((x, c) => x + c.n, 0)})</span>
+                      </p>
+                      {g.top.length ? chips(g.top) : <p className="mt-2 text-sm text-taupe">Pas encore de prénom.</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
           }
-          const top = [...counts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+          const top = tally(pronos);
           return (
             <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
               <p className="font-medium">{q.label}</p>
-              {top.length ? (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {top.map((c) => (
-                    <span key={c.label} className="rounded-full bg-sand/70 px-3 py-1 text-sm">
-                      {c.label} <span className="text-taupe">× {c.n}</span>
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-2 text-sm text-taupe">Pas encore de réponse.</p>
-              )}
+              {top.length ? chips(top) : <p className="mt-2 text-sm text-taupe">Pas encore de réponse.</p>}
             </div>
           );
         }
