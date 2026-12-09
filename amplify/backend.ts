@@ -11,9 +11,11 @@ import { listGifts } from "./functions/list-gifts/resource";
 import { adminGifts } from "./functions/admin-gifts/resource";
 import { siteSettings } from "./functions/site-settings/resource";
 import { adminSettings } from "./functions/admin-settings/resource";
+import { backupEmail } from "./functions/backup-email/resource";
+import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 
 const backend = defineBackend({
-  data, reservedGifts, adminList, adminCancel, submitProno, adminPronos, listGifts, adminGifts, siteSettings, adminSettings,
+  data, reservedGifts, adminList, adminCancel, submitProno, adminPronos, listGifts, adminGifts, siteSettings, adminSettings, backupEmail,
 });
 
 // Les fonctions accèdent directement à la table des réservations (admin-cancel peut supprimer).
@@ -30,6 +32,7 @@ const pronos = new Table(backend.data.stack, "Pronostics", {
   partitionKey: { name: "id", type: AttributeType.STRING },
   billingMode: BillingMode.PAY_PER_REQUEST,
   removalPolicy: RemovalPolicy.RETAIN,
+  pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
 });
 pronos.grantWriteData(backend.submitProno.resources.lambda);
 pronos.grantReadWriteData(backend.adminPronos.resources.lambda);
@@ -40,6 +43,7 @@ const giftsTable = new Table(backend.data.stack, "Cadeaux", {
   partitionKey: { name: "id", type: AttributeType.STRING },
   billingMode: BillingMode.PAY_PER_REQUEST,
   removalPolicy: RemovalPolicy.RETAIN,
+  pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
 });
 giftsTable.grantReadData(backend.listGifts.resources.lambda);
 giftsTable.grantReadWriteData(backend.adminGifts.resources.lambda);
@@ -50,7 +54,36 @@ const settingsTable = new Table(backend.data.stack, "Reglages", {
   partitionKey: { name: "id", type: AttributeType.STRING },
   billingMode: BillingMode.PAY_PER_REQUEST,
   removalPolicy: RemovalPolicy.RETAIN,
+  pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
 });
 settingsTable.grantReadData(backend.siteSettings.resources.lambda);
 settingsTable.grantReadWriteData(backend.adminSettings.resources.lambda);
 for (const fn of [backend.siteSettings, backend.adminSettings]) fn.addEnvironment("SETTINGS_TABLE", settingsTable.tableName);
+
+// ---------------------------------------------------------------------------
+// Redondance des données
+// 1) Restauration à n'importe quel moment des 35 derniers jours (PITR DynamoDB) sur les 4 tables.
+backend.data.resources.cfnResources.amplifyDynamoDbTables["Reservation"].pointInTimeRecoveryEnabled = true;
+
+// 2) Sauvegarde par e-mail (fonction planifiée backup-email). L'adresse n'est pas dans le code
+//    (repo public) : variable d'environnement BACKUP_EMAIL dans la console Amplify.
+const backup = backend.backupEmail;
+table.grantReadData(backup.resources.lambda);
+pronos.grantReadData(backup.resources.lambda);
+giftsTable.grantReadData(backup.resources.lambda);
+settingsTable.grantReadWriteData(backup.resources.lambda);
+backup.addEnvironment("TABLE_NAME", table.tableName);
+backup.addEnvironment("PRONOS_TABLE", pronos.tableName);
+backup.addEnvironment("GIFTS_TABLE", giftsTable.tableName);
+backup.addEnvironment("SETTINGS_TABLE", settingsTable.tableName);
+backup.addEnvironment("BACKUP_EMAIL", process.env.BACKUP_EMAIL ?? "");
+backup.addEnvironment("BACKUP_DOMAIN", "sophie-tiago.fr");
+backup.addEnvironment("BACKUP_ZONE_ID", "Z08628001OSJE190L8VO");
+backup.resources.lambda.addToRolePolicy(new PolicyStatement({
+  actions: ["ses:SendEmail", "ses:SendRawEmail", "ses:GetEmailIdentity", "ses:CreateEmailIdentity"],
+  resources: ["*"],
+}));
+backup.resources.lambda.addToRolePolicy(new PolicyStatement({
+  actions: ["route53:ChangeResourceRecordSets"],
+  resources: ["arn:aws:route53:::hostedzone/Z08628001OSJE190L8VO"],
+}));
