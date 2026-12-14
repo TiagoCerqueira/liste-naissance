@@ -12,7 +12,7 @@ import { getSiteSettings } from "./store";
 import { currentPath, usePath } from "./router";
 
 // Pages : / (accueil) et /liste (cadeaux), avec navigation sans rechargement ;
-// /pronostics (annonce + quiz, sans la liste), /la-famille (espace parents), le reste = 404.
+// /pronostics (annonce + quiz, sans la liste), /la-famille et ses sous-pages (espace parents), le reste = 404.
 // Anciens liens /#liste : on les envoie sur /liste.
 if (currentPath() === "" && window.location.hash === "#liste") {
   window.history.replaceState(null, "", "/liste" + window.location.search);
@@ -35,7 +35,7 @@ function Site() {
 }
 
 const path = currentPath();
-const Page = SITE.includes(path) ? Site : path === "/la-famille" ? Admin : path === "/pronostics" ? Annonce : NotFound;
+const Page = SITE.includes(path) ? Site : path === "/la-famille" || path.startsWith("/la-famille/") ? Admin : path === "/pronostics" ? Annonce : NotFound;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

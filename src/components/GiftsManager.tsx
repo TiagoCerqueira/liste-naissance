@@ -277,8 +277,11 @@ export function GiftsManager({
 
   return (
     <section>
-      <div className="mt-14 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="font-script text-5xl text-gold-dark">Les cadeaux</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-script text-5xl leading-tight text-gold-dark sm:text-6xl">Les cadeaux</h1>
+          <p className="mt-1 text-sm text-taupe">Ajouter, modifier, réordonner ou supprimer les cadeaux de la liste.</p>
+        </div>
         <button
           onClick={() => setEditing("new")}
           className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-white hover:bg-gold-dark"
@@ -286,57 +289,51 @@ export function GiftsManager({
           <Icon name="gift" className="h-4 w-4" /> Ajouter un cadeau
         </button>
       </div>
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-gold/40 bg-white/70">
-        <table className="w-full text-left text-sm">
-          <tbody>
-            {gifts.map((g, i) => (
-              <tr key={g.id} className="border-t border-gold/20 first:border-t-0">
-                <td className="w-14 p-2">
-                  <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg bg-sand">
-                    {g.image ? (
-                      <img src={g.image} alt="" referrerPolicy="no-referrer" className="h-full w-full object-contain mix-blend-multiply" />
-                    ) : (
-                      <Icon name={g.icon} className="h-7 w-7 text-gold" />
-                    )}
-                  </div>
-                </td>
-                <td className="p-2">
-                  <p className="font-medium">{g.title}</p>
-                  <p className="text-xs text-taupe">
-                    {g.category} · {g.merchant}
-                    {reservedIds.has(g.id) && <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-gold-dark">réservé</span>}
-                    {!g.pt?.title && <span className="ml-2 text-taupe/70">· pas de version PT</span>}
-                  </p>
-                </td>
-                <td className="whitespace-nowrap p-2 text-gold-dark">{euros(g.price)}</td>
-                <td className="whitespace-nowrap p-2 text-right">
-                  {confirm === g.id ? (
-                    <span className="inline-flex gap-2">
-                      <button onClick={() => remove(g.id)} className="rounded-full bg-red-500/90 px-3 py-1 text-xs text-white hover:bg-red-600">
-                        {busy === g.id ? "…" : "Oui, supprimer"}
-                      </button>
-                      <button onClick={() => setConfirm(null)} className="rounded-full border border-taupe/40 px-3 py-1 text-xs text-taupe">
-                        Non
-                      </button>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1">
-                      <button title="Monter" disabled={i === 0 || busy !== null} onClick={() => move(i, -1)} className="rounded-full px-2 py-1 text-taupe hover:bg-sand disabled:opacity-30">↑</button>
-                      <button title="Descendre" disabled={i === gifts.length - 1 || busy !== null} onClick={() => move(i, 1)} className="rounded-full px-2 py-1 text-taupe hover:bg-sand disabled:opacity-30">↓</button>
-                      <button onClick={() => setEditing(g)} className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand">
-                        Modifier
-                      </button>
-                      <button onClick={() => setConfirm(g.id)} className="rounded-full border border-red-300 px-3 py-1 text-xs text-red-500 hover:bg-red-50">
-                        Supprimer
-                      </button>
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="mt-6 overflow-hidden rounded-2xl border border-gold/40 bg-white/70 text-sm">
+        {gifts.map((g, i) => (
+          <li key={g.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-gold/20 p-3 first:border-t-0">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sand">
+              {g.image ? (
+                <img src={g.image} alt="" referrerPolicy="no-referrer" className="h-full w-full object-contain mix-blend-multiply" />
+              ) : (
+                <Icon name={g.icon} className="h-7 w-7 text-gold" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{g.title}</p>
+              <p className="text-xs text-taupe">
+                {g.category} · {g.merchant}
+                {reservedIds.has(g.id) && <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-gold-dark">réservé</span>}
+                {!g.pt?.title && <span className="ml-2 text-taupe/70">· pas de version PT</span>}
+              </p>
+            </div>
+            <span className="shrink-0 whitespace-nowrap text-gold-dark">{euros(g.price)}</span>
+            <div className="flex w-full justify-end sm:w-auto">
+              {confirm === g.id ? (
+                <span className="inline-flex gap-2">
+                  <button onClick={() => remove(g.id)} className="rounded-full bg-red-500/90 px-3 py-1 text-xs text-white hover:bg-red-600">
+                    {busy === g.id ? "…" : "Oui, supprimer"}
+                  </button>
+                  <button onClick={() => setConfirm(null)} className="rounded-full border border-taupe/40 px-3 py-1 text-xs text-taupe">
+                    Non
+                  </button>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <button title="Monter" disabled={i === 0 || busy !== null} onClick={() => move(i, -1)} className="rounded-full px-2 py-1 text-taupe hover:bg-sand disabled:opacity-30">↑</button>
+                  <button title="Descendre" disabled={i === gifts.length - 1 || busy !== null} onClick={() => move(i, 1)} className="rounded-full px-2 py-1 text-taupe hover:bg-sand disabled:opacity-30">↓</button>
+                  <button onClick={() => setEditing(g)} className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand">
+                    Modifier
+                  </button>
+                  <button onClick={() => setConfirm(g.id)} className="rounded-full border border-red-300 px-3 py-1 text-xs text-red-500 hover:bg-red-50">
+                    Supprimer
+                  </button>
+                </span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
       {editing && (
         <GiftForm code={code} initial={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} onSaved={onChange} />
       )}
