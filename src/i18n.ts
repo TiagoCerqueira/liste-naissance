@@ -123,6 +123,11 @@ export const dict = {
     notFoundText: "Cette page s'est cachée sous la couette… Elle n'existe pas ou a changé d'adresse.",
     notFoundBack: "Retour à l'accueil",
     listPageTitle: "Liste de naissance · Sophie & Tiago",
+    navHome: "Accueil",
+    navList: "La liste",
+    navProno: "Pronostic",
+    homeListText: "Quelques idées de cadeaux qui nous feraient très plaisir, à réserver en un clic.",
+    homePronoText: "Fille ou garçon ? Quel jour ? Combien pèsera bébé ? Faites vos paris !",
   },
   pt: {
     locale: "pt-PT",
@@ -204,6 +209,11 @@ export const dict = {
     notFoundText: "Esta página escondeu-se debaixo do edredão… Não existe ou mudou de endereço.",
     notFoundBack: "Voltar ao início",
     listPageTitle: "Lista de nascimento · Sophie & Tiago",
+    navHome: "Início",
+    navList: "A lista",
+    navProno: "Palpite",
+    homeListText: "Algumas ideias de presentes que nos fariam muito felizes, para reservar com um clique.",
+    homePronoText: "Menina ou menino? Que dia? Quanto vai pesar o bebé? Façam as vossas apostas!",
   },
 };
 
