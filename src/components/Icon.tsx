@@ -15,6 +15,7 @@ const paths: Record<string, string> = {
   bag: "M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2",
   check: "m5 12 4 4 10-10",
   close: "M6 6l12 12M18 6 6 18",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4 4",
   home: "M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5",
 };
 

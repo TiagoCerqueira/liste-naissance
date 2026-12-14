@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Dots } from "./components/Loader";
-import { gifts as initialGifts, type Gift } from "./gifts";
-import { useLang, useT } from "./i18n";
+import { giftText, gifts as initialGifts, type Gift } from "./gifts";
+import { dict, useLang, useT } from "./i18n";
 import { config } from "./config";
 import { AlreadyReserved, demoMode, listGifts, listReserved, reserve } from "./store";
 import { GiftCard } from "./components/GiftCard";
@@ -10,6 +10,19 @@ import { PronoModal } from "./components/PronoModal";
 import { Icon } from "./components/Icon";
 import { SiteNav } from "./components/SiteNav";
 import { linkTo } from "./router";
+
+/** Minuscules sans accents, pour chercher « eveil » comme « Éveil ». */
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Tout le texte d'un cadeau, en français et en portugais. */
+function searchText(g: Gift) {
+  const parts = [g.merchant, g.category, dict.pt.categories[g.category] ?? ""];
+  for (const l of ["fr", "pt"] as const) {
+    const tx = giftText(g, l);
+    parts.push(tx.title, tx.description ?? "", ...(tx.details ?? []));
+  }
+  return norm(parts.join(" "));
+}
 
 function daysUntil(date: string) {
   const d = new Date(date + "T00:00:00");
@@ -138,8 +151,13 @@ function ListPage({ gifts, reserved, loading, loadError, refresh, onOffer }: Lis
   const t = useT();
   const lang = useLang();
   const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
   const categories = useMemo(() => ["all", ...new Set(gifts.map((g) => g.category))], [gifts]);
-  const shown = category === "all" ? gifts : gifts.filter((g) => g.category === category);
+  const index = useMemo(() => new Map(gifts.map((g) => [g.id, searchText(g)])), [gifts]);
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  const shown = gifts.filter(
+    (g) => (category === "all" || g.category === category) && words.every((w) => index.get(g.id)!.includes(w)),
+  );
   const offered = gifts.filter((g) => reserved.has(g.id)).length;
 
   const pick = (c: string) => {
@@ -183,6 +201,23 @@ function ListPage({ gifts, reserved, loading, loadError, refresh, onOffer }: Lis
       </details>
 
       <div id="cadeaux" className="sticky top-14 z-30 -mx-5 mt-6 scroll-mt-14 bg-cream/90 px-5 py-3 backdrop-blur">
+        <div className="relative mx-auto mb-3 max-w-md">
+          <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-taupe" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder}
+            enterKeyHint="search"
+            className="w-full appearance-none rounded-full border border-gold/50 bg-white/80 py-2.5 pl-11 pr-10 text-base text-ink placeholder:text-taupe/80 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button onClick={() => setQuery("")} aria-label={t.searchClear} className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-taupe hover:bg-sand">
+              <Icon name="close" className="h-4 w-4" />
+            </button>
+          )}
+        </div>
         <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:justify-center">
           {categories.map((c) => (
             <button
@@ -200,6 +235,12 @@ function ListPage({ gifts, reserved, loading, loadError, refresh, onOffer }: Lis
         <div className="mt-16 flex justify-center">
           <Dots />
         </div>
+      )}
+      {!loading && query && shown.length === 0 && (
+        <p className="mt-12 text-center text-ink/75">
+          {t.noResults(query.trim())}{" "}
+          <button className="text-gold-dark underline underline-offset-4" onClick={() => { setQuery(""); setCategory("all"); }}>{t.showAll}</button>
+        </p>
       )}
       <div className="mt-6 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((g) => (

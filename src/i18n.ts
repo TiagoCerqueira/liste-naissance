@@ -128,6 +128,10 @@ export const dict = {
     navProno: "Pronostic",
     homeListText: "Quelques idées de cadeaux qui nous feraient très plaisir, à réserver en un clic.",
     homePronoText: "Fille ou garçon ? Quel jour ? Combien pèsera bébé ? Faites vos paris !",
+    searchPlaceholder: "Rechercher un cadeau…",
+    searchClear: "Effacer la recherche",
+    noResults: (q: string) => `Aucun cadeau ne correspond à « ${q} ».`,
+    showAll: "Tout afficher",
   },
   pt: {
     locale: "pt-PT",
@@ -214,6 +218,10 @@ export const dict = {
     navProno: "Palpite",
     homeListText: "Algumas ideias de presentes que nos fariam muito felizes, para reservar com um clique.",
     homePronoText: "Menina ou menino? Que dia? Quanto vai pesar o bebé? Façam as vossas apostas!",
+    searchPlaceholder: "Procurar um presente…",
+    searchClear: "Apagar a pesquisa",
+    noResults: (q: string) => `Nenhum presente corresponde a «${q}».`,
+    showAll: "Mostrar tudo",
   },
 };
 
