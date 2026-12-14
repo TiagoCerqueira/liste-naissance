@@ -8,6 +8,26 @@ import { formatAnswer, pronoQuestions } from "../../amplify/functions/shared/pro
 const tableQuestions = pronoQuestions.filter((q) => !(q.kind === "text" && q.multiline));
 const SESSION_KEY = "liste-naissance-admin";
 
+/** Pourcentages entiers qui totalisent exactement 100 (méthode du plus fort reste). */
+function roundTo100(counts: number[]): number[] {
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (!total) return counts.map(() => 0);
+  const raw = counts.map((n) => (n / total) * 100);
+  const out = raw.map(Math.floor);
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  raw
+    .map((r, i) => ({ i, rest: r - Math.floor(r) }))
+    .sort((a, b) => b.rest - a.rest)
+    .forEach(({ i }) => { if (left > 0) { out[i]++; left--; } });
+  return out;
+}
+
+/** « 4 réponses sur 6 pronostics » : base de calcul visible sous chaque question. */
+function answeredLabel(answered: number, all: number): string {
+  const r = `${answered} ${answered > 1 ? "réponses" : "réponse"}`;
+  return answered === all ? r : `${r} sur ${all} ${all > 1 ? "pronostics" : "pronostic"}`;
+}
+
 function CodeGate({ onSubmit, error, busy }: { onSubmit: (code: string) => void; error: string; busy: boolean }) {
   const [code, setCode] = useState("");
   const submit = (e: FormEvent) => {
@@ -296,9 +316,11 @@ export function Admin() {
             counts.set(k, c);
           }
           const top = [...counts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+          const answered = top.reduce((a, c) => a + c.n, 0);
           return (
             <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
               <p className="font-medium">{q.label}</p>
+              {answered > 0 && <p className="mt-0.5 text-xs text-taupe">{answeredLabel(answered, pronos.length)}</p>}
               {top.length ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {top.map((c) => (
@@ -334,6 +356,7 @@ export function Admin() {
           return (
             <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
               <p className="font-medium">{q.label}</p>
+              {vals.length > 0 && <p className="mt-0.5 text-xs text-taupe">{answeredLabel(vals.length, pronos.length)}</p>}
               {vals.length ? (
                 <div className="mt-3 grid grid-cols-3 gap-3 text-center">
                   {[
@@ -353,19 +376,24 @@ export function Admin() {
             </div>
           );
         }
-        const total = pronos.filter((p) => p.answers?.[q.id]).length;
+        // Base du pourcentage = réponses à CETTE question (facultative = moins que le nombre de pronostics).
+        // Arrondi au plus fort reste pour que les pourcentages fassent toujours 100 %.
+        const counts = q.options.map((o) => pronos.filter((p) => p.answers?.[q.id] === o.value).length);
+        const total = counts.reduce((a, b) => a + b, 0);
+        const pcts = roundTo100(counts);
         return (
           <div key={q.id} className="mt-4 rounded-2xl border border-gold/40 bg-white/70 p-5">
             <p className="font-medium">{q.label}</p>
+            <p className="mt-0.5 text-xs text-taupe">{answeredLabel(total, pronos.length)}</p>
             <div className="mt-3 space-y-2">
-              {q.options.map((o) => {
-                const n = pronos.filter((p) => p.answers?.[q.id] === o.value).length;
-                const pct = total ? Math.round((n / total) * 100) : 0;
+              {q.options.map((o, i) => {
+                const n = counts[i];
+                const pct = pcts[i];
                 return (
                   <div key={o.value}>
                     <div className="flex justify-between text-sm">
                       <span>{o.emoji} {o.label}</span>
-                      <span className="text-taupe">{n} · {pct} %</span>
+                      <span className="text-taupe"><span className="font-medium text-ink">{n} {n > 1 ? "votes" : "vote"}</span> · {pct} %</span>
                     </div>
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-sand">
                       <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
