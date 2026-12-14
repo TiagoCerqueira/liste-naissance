@@ -146,7 +146,7 @@ export function Admin() {
     <div className="mx-auto max-w-4xl px-5 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <a
-          href={`/?apercu=${config.motApercu}`}
+          href={`/liste?apercu=${config.motApercu}`}
           className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-medium uppercase tracking-[0.15em] text-white shadow shadow-gold/30 transition hover:bg-gold-dark"
         >
           ← Voir la liste
