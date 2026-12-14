@@ -8,6 +8,7 @@
  * - kind "time"   : heure HH:MM
  * - kind "select" : menu déroulant
  * optional : réponse facultative ; multiline : grand champ de texte (affiché à part)
+ * groupBy : (texte) dans l'espace parents, regroupe les réponses selon une question à choix (ex. prénoms par fille / garçon)
  */
 type Base = { id: string; label: string; labelPt?: string; short?: string; optional?: boolean };
 type Option = { value: string; label: string; labelPt?: string; emoji?: string };
@@ -15,7 +16,7 @@ export type PronoQuestion =
   | (Base & { kind: "choice"; options: Option[] })
   | (Base & { kind: "select"; options: Option[] })
   | (Base & { kind: "number"; unit: string; min: number; max: number; step: number; placeholder: string })
-  | (Base & { kind: "text"; maxLength: number; multiline?: boolean; placeholder?: string; placeholderPt?: string })
+  | (Base & { kind: "text"; maxLength: number; multiline?: boolean; placeholder?: string; placeholderPt?: string; groupBy?: string })
   | (Base & { kind: "date"; min: string; max: string })
   | (Base & { kind: "time" });
 
@@ -33,7 +34,7 @@ export const pronoQuestions: PronoQuestion[] = [
       { value: "garcon", label: "Un garçon", labelPt: "Um menino", emoji: "🧸" },
     ],
   },
-  { kind: "text", id: "prenom", optional: true, label: "Son prénom", labelPt: "O nome do bebé", short: "Prénom", maxLength: 40, placeholder: "Le prénom du bébé", placeholderPt: "O nome do bebé" },
+  { kind: "text", id: "prenom", optional: true, label: "Son prénom", labelPt: "O nome do bebé", short: "Prénom", groupBy: "sexe", maxLength: 40, placeholder: "Le prénom du bébé", placeholderPt: "O nome do bebé" },
   { kind: "date", id: "date", optional: true, label: "Sa date de naissance", labelPt: "A data de nascimento", short: "Date", min: "2027-03-15", max: "2027-07-15" },
   { kind: "time", id: "heure", optional: true, label: "Son heure de naissance", labelPt: "A hora de nascimento", short: "Heure" },
   { kind: "number", id: "poids", optional: true, label: "Son poids à la naissance", labelPt: "O peso à nascença", short: "Poids", unit: "kg", min: 1.5, max: 6, step: 0.01, placeholder: "3,4" },
