@@ -5,7 +5,7 @@ Charte graphique reprise du site de mariage (or `#E1B776`, crème `#fefaf2`, tau
 
 ## Modifier le contenu
 
-- **Cadeaux** : depuis l'espace parents `/la-famille` (ajouter, modifier, supprimer, réordonner ; « Remplir depuis le lien » récupère titre, image et prix). Ils sont stockés dans la table DynamoDB `Cadeaux`. `src/gifts.ts` ne sert plus que de liste de départ (importée automatiquement au premier passage dans l'espace parents, avec les mêmes identifiants).
+- **Cadeaux** : depuis l'espace parents `/la-famille` (ajouter, modifier, supprimer, réordonner ; « Remplir depuis le lien » récupère titre, image et prix). Ils sont stockés dans la table DynamoDB `Cadeaux`.
 - **Réglages** : `src/config.ts` (date prévue pour le compte à rebours).
 
 Poussez sur GitHub : Amplify redéploie automatiquement.
@@ -20,7 +20,7 @@ Poussez sur GitHub : Amplify redéploie automatiquement.
 ## Langues
 
 - Français et portugais (bouton FR / PT en haut à droite, ou lien avec `?lang=pt`, ex. `https://<domaine>/pronostics?lang=pt`).
-- Textes de l'interface : `src/i18n.ts`. Cadeaux : champ `pt` dans `src/gifts.ts`. Pronostics : `labelPt` dans `pronos-questions.ts`.
+- Textes de l'interface : `src/i18n.ts`. Cadeaux : champ `pt` de chaque cadeau (espace parents). Pronostics : `labelPt` dans `pronos-questions.ts`.
 - L'espace parents reste en français.
 
 ## Pronostics
@@ -35,8 +35,8 @@ Poussez sur GitHub : Amplify redéploie automatiquement.
 
 ```bash
 npm install
-npm run dev        # mode démo : réservations stockées dans le navigateur
-npx ampx sandbox   # (optionnel) backend AWS perso, génère amplify_outputs.json
+npx ampx sandbox   # backend AWS perso, génère amplify_outputs.json (obligatoire)
+npm run dev
 ```
 
 ## Déploiement
