@@ -48,6 +48,8 @@ const giftsTable = new Table(backend.data.stack, "Cadeaux", {
 giftsTable.grantReadData(backend.listGifts.resources.lambda);
 giftsTable.grantReadWriteData(backend.adminGifts.resources.lambda);
 for (const fn of [backend.listGifts, backend.adminGifts]) fn.addEnvironment("GIFTS_TABLE", giftsTable.tableName);
+// admin-gifts traduit aussi les cadeaux en portugais (Amazon Translate).
+backend.adminGifts.resources.lambda.addToRolePolicy(new PolicyStatement({ actions: ["translate:TranslateText"], resources: ["*"] }));
 
 // Table des réglages du site (« en construction »…) : lecture publique, écriture avec le code parents.
 const settingsTable = new Table(backend.data.stack, "Reglages", {

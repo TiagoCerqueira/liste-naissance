@@ -129,6 +129,8 @@ export function Admin() {
       // Premier passage : on importe la liste d'origine (mêmes identifiants, les réservations restent liées).
       if (!g.length) g = await adminGifts(c, "seed", initialGifts);
       setGifts(g);
+      // Cadeaux sans version portugaise : traduits automatiquement en arrière-plan.
+      if (g.some((x) => !x.pt?.title)) adminGifts(c, "translate-missing").then(setGifts).catch(() => {});
       sessionStorage.setItem(SESSION_KEY, c);
       setCode(c);
       setRows(list);

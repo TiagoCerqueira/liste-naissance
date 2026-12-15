@@ -142,13 +142,19 @@ export async function listGifts(): Promise<Gift[]> {
 
 export type ProductInfo = { title?: string; description?: string; image?: string; price?: number; merchant?: string; url: string };
 
-/** API admin des cadeaux : list, upsert, delete, seed (base vide → liste d'origine), fetch (infos produit). */
-export async function adminGifts(code: string, action: "list" | "upsert" | "delete" | "seed", payload?: unknown): Promise<Gift[]>;
+/** Textes d'un cadeau (français envoyé, portugais reçu). */
+export type GiftText = { title: string; description?: string; details?: string[] };
+
+/** API admin des cadeaux : list, upsert, delete, seed (base vide → liste d'origine), fetch (infos produit), translate (FR → PT). */
+export async function adminGifts(code: string, action: "list" | "upsert" | "delete" | "seed" | "translate-missing", payload?: unknown): Promise<Gift[]>;
 export async function adminGifts(code: string, action: "fetch", payload: string): Promise<ProductInfo>;
-export async function adminGifts(code: string, action: string, payload?: unknown): Promise<Gift[] | ProductInfo> {
+export async function adminGifts(code: string, action: "translate", payload: GiftText): Promise<GiftText>;
+export async function adminGifts(code: string, action: string, payload?: unknown): Promise<Gift[] | ProductInfo | GiftText> {
   if (!client) {
     let list = readGifts();
     if (action === "fetch") throw new Error("Récupération automatique indisponible en mode démo");
+    if (action === "translate-missing") return list;
+    if (action === "translate") throw new Error("Traduction automatique indisponible en mode démo");
     if (action === "seed" && !list.length) list = (payload as Gift[]).map((g, i) => ({ ...g, order: i * 10 }));
     if (action === "upsert") {
       const g = { ...(payload as Gift) };
