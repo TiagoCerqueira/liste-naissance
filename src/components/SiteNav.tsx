@@ -1,4 +1,3 @@
-import { config } from "../config";
 import { useT } from "../i18n";
 import { linkTo } from "../router";
 import { Icon } from "./Icon";
@@ -8,8 +7,8 @@ type Props = { path: string; onProno: () => void };
 
 /**
  * Navigation du site public.
- * Ordinateur : barre en haut (logo, liens, FR/PT).
- * Téléphone : barre en haut (logo, FR/PT) + onglets en bas, à portée de pouce.
+ * Pas de barre d'en-tête : FR/PT flottant en haut à droite, comme à l'origine.
+ * Ordinateur : liens en haut à gauche. Téléphone : onglets en bas, à portée de pouce.
  */
 export function SiteNav({ path, onProno }: Props) {
   const t = useT();
@@ -19,30 +18,28 @@ export function SiteNav({ path, onProno }: Props) {
   ];
   return (
     <>
-      <nav className="sticky top-0 z-40 border-b border-gold/30 bg-cream/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-          <a href="/" onClick={linkTo("/")} className="flex items-center gap-2">
-            <img src="/logo-dore.svg" alt="" className="h-8 w-8" />
-            <span className="font-script text-2xl leading-none text-gold-dark">{config.parents}</span>
+      {/* Comme avant : FR/PT en haut à droite, pas de barre d'en-tête.
+          Il défile avec la page pour ne pas cacher la recherche collée en haut de la liste. */}
+      <div className="absolute right-3 top-3 z-40">
+        <LangSwitch inline />
+      </div>
+
+      {/* Ordinateur : liens discrets en haut à gauche (défilent avec la page) */}
+      <nav className="absolute left-3 top-3 z-40 hidden overflow-hidden rounded-full border border-gold/60 bg-cream/90 text-xs font-medium tracking-[0.15em] shadow-sm backdrop-blur sm:flex">
+        {items.map((it) => (
+          <a
+            key={it.key}
+            href={it.to}
+            onClick={linkTo(it.to)}
+            aria-current={path === it.key ? "page" : undefined}
+            className={`px-4 py-1.5 uppercase transition ${path === it.key ? "bg-gold text-white" : "text-gold-dark hover:bg-sand"}`}
+          >
+            {it.label}
           </a>
-          <div className="hidden items-center gap-1 sm:flex">
-            {items.map((it) => (
-              <a
-                key={it.key}
-                href={it.to}
-                onClick={linkTo(it.to)}
-                aria-current={path === it.key ? "page" : undefined}
-                className={`rounded-full px-4 py-2 text-sm uppercase tracking-[0.2em] transition ${path === it.key ? "bg-gold text-white" : "text-ink/80 hover:bg-sand"}`}
-              >
-                {it.label}
-              </a>
-            ))}
-            <button onClick={onProno} className="rounded-full px-4 py-2 text-sm uppercase tracking-[0.2em] text-ink/80 transition hover:bg-sand">
-              {t.navProno}
-            </button>
-          </div>
-          <LangSwitch inline />
-        </div>
+        ))}
+        <button onClick={onProno} className="px-4 py-1.5 uppercase text-gold-dark transition hover:bg-sand">
+          {t.navProno}
+        </button>
       </nav>
 
       {/* Onglets du bas, téléphone uniquement */}
