@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { gifts as initialGifts, type Gift } from "../gifts";
+import type { Gift } from "../gifts";
 import { adminCancel, adminGifts, adminList, adminPronos, adminSettings, type Offrande, type Prono, type SiteSettings } from "../store";
 import { usePath } from "../router";
 import { GiftsManager } from "./GiftsManager";
@@ -125,9 +125,7 @@ export function Admin() {
     try {
       const [list, pr, st] = await Promise.all([adminList(c), adminPronos(c), adminSettings(c)]);
       setSettings(st);
-      let g = await adminGifts(c, "list");
-      // Premier passage : on importe la liste d'origine (mêmes identifiants, les réservations restent liées).
-      if (!g.length) g = await adminGifts(c, "seed", initialGifts);
+      const g = await adminGifts(c, "list");
       setGifts(g);
       sessionStorage.setItem(SESSION_KEY, c);
       setCode(c);

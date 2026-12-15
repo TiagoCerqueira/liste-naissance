@@ -41,7 +41,6 @@ const plural = (n: number, one: string, many: string) => (n > 1 ? many : one);
 export const dict = {
   fr: {
     locale: "fr-FR",
-    demo: "Mode démo : les réservations restent dans ce navigateur.",
     title: "Bébé arrive !",
     intro:
       "Notre famille s'agrandit et nous avons hâte de vous présenter notre petit trésor. Si vous souhaitez nous gâter, voici quelques idées qui nous feraient très plaisir.",
@@ -135,7 +134,6 @@ export const dict = {
   },
   pt: {
     locale: "pt-PT",
-    demo: "Modo de demonstração: as reservas ficam neste navegador.",
     title: "Vem aí um bebé!",
     intro:
       "A nossa família está a crescer e mal podemos esperar para vos apresentar o nosso pequeno tesouro. Se nos quiserem mimar, aqui ficam algumas ideias que nos fariam muito felizes.",

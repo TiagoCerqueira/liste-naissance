@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Dots } from "./components/Loader";
-import { giftText, gifts as initialGifts, type Gift } from "./gifts";
+import { giftText, type Gift } from "./gifts";
 import { dict, useLang, useT } from "./i18n";
 import { config } from "./config";
-import { AlreadyReserved, demoMode, listGifts, listReserved, reserve } from "./store";
+import { AlreadyReserved, listGifts, listReserved, reserve } from "./store";
 import { GiftCard } from "./components/GiftCard";
 import { OfferModal } from "./components/OfferModal";
 import { PronoModal } from "./components/PronoModal";
@@ -38,7 +38,7 @@ function useGifts() {
 
   const refresh = useCallback(async () => {
     try {
-      const [g, r] = await Promise.all([listGifts().catch(() => initialGifts), listReserved()]);
+      const [g, r] = await Promise.all([listGifts(), listReserved()]);
       setGifts(g);
       setReserved(new Set(r));
       setLoadError(false);
@@ -82,7 +82,6 @@ export default function App({ path }: { path: string }) {
 
   return (
     <div className="min-h-screen overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">
-      {demoMode && <div className="bg-taupe/90 px-4 py-1.5 text-center text-xs text-white">{t.demo}</div>}
       <SiteNav path={path} onProno={() => setProno(true)} />
 
       {path === "/liste" ? <ListPage {...data} onOffer={setSelected} /> : <HomePage onProno={() => setProno(true)} />}
