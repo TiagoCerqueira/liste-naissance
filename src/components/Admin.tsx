@@ -127,6 +127,8 @@ export function Admin() {
       setSettings(st);
       const g = await adminGifts(c, "list");
       setGifts(g);
+      // Cadeaux sans version portugaise : traduits automatiquement en arrière-plan.
+      if (g.some((x) => !x.pt?.title)) adminGifts(c, "translate-missing").then(setGifts).catch(() => {});
       sessionStorage.setItem(SESSION_KEY, c);
       setCode(c);
       setRows(list);

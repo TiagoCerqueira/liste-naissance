@@ -3,6 +3,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DeleteCommand, DynamoDBDocumentClient, PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { checkCode } from "../shared/code";
 import { fetchProduct } from "./fetch-product";
+import { translateGift } from "./translate";
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
 const TableName = process.env.GIFTS_TABLE;
@@ -61,6 +62,8 @@ async function scanAll() {
  * - upsert (payload = cadeau JSON) : ajoute ou modifie
  * - delete (payload = id) : supprime
  * - fetch (payload = URL) : récupère titre, image, prix… depuis la page du produit
+ * - translate (payload = { title, description, details } en français) : version portugaise (pt-PT)
+ * - translate-missing : traduit et enregistre les cadeaux qui n'ont pas encore de version portugaise
  * Renvoie toujours du JSON (la liste à jour, ou le produit récupéré).
  */
 export const handler = async (event: Args): Promise<string> => {
@@ -81,6 +84,15 @@ export const handler = async (event: Args): Promise<string> => {
       break;
     case "fetch":
       return JSON.stringify(await fetchProduct(payload ?? ""));
+    case "translate":
+      return JSON.stringify(await translateGift(payload ?? ""));
+    case "translate-missing":
+      for (const g of await scanAll()) {
+        if ((g.pt as { title?: string } | undefined)?.title) continue;
+        const pt = await translateGift(JSON.stringify(g));
+        await db.send(new PutCommand({ TableName, Item: sanitize({ ...g, pt }) }));
+      }
+      break;
     default:
       throw new Error("Action inconnue");
   }

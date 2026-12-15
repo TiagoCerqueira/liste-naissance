@@ -50,9 +50,34 @@ const input =
 
 function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?: Gift; onClose: () => void; onSaved: (g: Gift[]) => void }) {
   const [d, setD] = useState<Draft>(toDraft(initial));
-  const [busy, setBusy] = useState<"" | "fetch" | "save">("");
+  const [busy, setBusy] = useState<"" | "fetch" | "translate" | "save">("");
   const [msg, setMsg] = useState("");
   const set = (k: keyof Draft) => (e: { target: { value: string } }) => setD((x) => ({ ...x, [k]: e.target.value }));
+
+  /** Version portugaise des textes français (Amazon Translate, côté serveur). */
+  const translate = async (fr: { title: string; description: string; details: string }) => {
+    const pt = await adminGifts(code, "translate", {
+      title: fr.title.trim(),
+      description: fr.description.trim() || undefined,
+      details: lines(fr.details),
+    });
+    return { ptTitle: pt.title ?? "", ptDescription: pt.description ?? "", ptDetails: (pt.details ?? []).join("\n") };
+  };
+
+  const translateNow = async () => {
+    if (!d.title.trim()) return setMsg("Remplissez d'abord le titre en français.");
+    setBusy("translate");
+    setMsg("");
+    try {
+      const pt = await translate(d);
+      setD((x) => ({ ...x, ...pt }));
+      setMsg("Version portugaise remplie ✔︎ Relisez-la si besoin.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Traduction impossible. Remplissez à la main.");
+    } finally {
+      setBusy("");
+    }
+  };
 
   const fill = async () => {
     if (!d.url) return setMsg("Collez d'abord le lien du produit.");
@@ -60,17 +85,23 @@ function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?:
     setMsg("");
     try {
       const p = await adminGifts(code, "fetch", d.url);
-      setD((x) => ({
-        ...x,
-        url: p.url || x.url,
-        title: p.title ?? x.title,
-        description: p.description ?? x.description,
-        image: p.image ?? x.image,
-        price: p.price !== undefined ? String(p.price).replace(".", ",") : x.price,
-        merchant: p.merchant ?? x.merchant,
-      }));
+      const next = {
+        ...d,
+        url: p.url || d.url,
+        title: p.title ?? d.title,
+        description: p.description ?? d.description,
+        image: p.image ?? d.image,
+        price: p.price !== undefined ? String(p.price).replace(".", ",") : d.price,
+        merchant: p.merchant ?? d.merchant,
+      };
+      // Version portugaise générée dans la foulée (si la traduction échoue, on garde le reste).
+      const pt = next.title ? await translate(next).catch(() => null) : null;
+      setD(pt ? { ...next, ...pt } : next);
       const missing = [!p.title && "titre", !p.image && "image", p.price === undefined && "prix"].filter(Boolean);
-      setMsg(missing.length ? `Récupéré en partie : complétez ${missing.join(", ")} à la main.` : "Infos récupérées ✔︎ Vérifiez et raccourcissez le titre si besoin.");
+      setMsg(
+        (missing.length ? `Récupéré en partie : complétez ${missing.join(", ")} à la main.` : "Infos récupérées ✔︎ Vérifiez et raccourcissez le titre si besoin.") +
+          (pt ? " Version portugaise remplie aussi." : next.title ? " (Version portugaise non traduite : bouton « Traduire » plus bas.)" : ""),
+      );
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Impossible de lire la page. Remplissez à la main.");
     } finally {
@@ -83,6 +114,16 @@ function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?:
     setBusy("save");
     setMsg("");
     try {
+      // Version portugaise automatique : s'il n'y en a pas, ou si le français a changé
+      // sans que le portugais ait été retouché à la main. En cas d'échec, on enregistre quand même.
+      const init = toDraft(initial);
+      const frChanged = (["title", "description", "details"] as const).some((k) => d[k].trim() !== init[k].trim());
+      const ptUntouched = (["ptTitle", "ptDescription", "ptDetails"] as const).every((k) => d[k].trim() === init[k].trim());
+      let dd = d;
+      if (!d.ptTitle.trim() || (initial && frChanged && ptUntouched)) {
+        const pt = await translate(d).catch(() => null);
+        if (pt) dd = { ...d, ...pt };
+      }
       const gift: Partial<Gift> = {
         id: d.id,
         order: d.order,
@@ -97,9 +138,9 @@ function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?:
         icon: d.icon,
         extraLinks: d.extraLinks,
         pt: {
-          title: d.ptTitle.trim(),
-          description: d.ptDescription.trim() || undefined,
-          details: lines(d.ptDetails).length ? lines(d.ptDetails) : undefined,
+          title: dd.ptTitle.trim(),
+          description: dd.ptDescription.trim() || undefined,
+          details: lines(dd.ptDetails).length ? lines(dd.ptDetails) : undefined,
         },
       };
       onSaved(await adminGifts(code, "upsert", gift));
@@ -203,7 +244,18 @@ function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?:
         </label>
 
         <details className="mt-4 rounded-xl border border-gold/30 bg-white/60 p-3" open={Boolean(d.ptTitle)}>
-          <summary className="cursor-pointer text-sm font-medium">🇵🇹 Version portugaise <span className="font-light text-taupe">(sinon le texte français s'affiche)</span></summary>
+          <summary className="cursor-pointer text-sm font-medium">🇵🇹 Version portugaise <span className="font-light text-taupe">(traduite automatiquement, modifiable)</span></summary>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={translateNow}
+              disabled={busy !== ""}
+              className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand disabled:opacity-60"
+            >
+              {busy === "translate" ? "Traduction…" : d.ptTitle ? "Retraduire depuis le français" : "Traduire depuis le français"}
+            </button>
+            <span className="text-xs text-taupe">Faite aussi à l'enregistrement si le français a changé.</span>
+          </div>
           <label className="mt-2 block">
             <span className="text-sm">Título</span>
             <input value={d.ptTitle} onChange={set("ptTitle")} className={input} />

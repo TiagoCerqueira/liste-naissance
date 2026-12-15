@@ -89,10 +89,14 @@ export async function listGifts(): Promise<Gift[]> {
 
 export type ProductInfo = { title?: string; description?: string; image?: string; price?: number; merchant?: string; url: string };
 
-/** API admin des cadeaux : list, upsert, delete, fetch (infos produit). */
-export async function adminGifts(code: string, action: "list" | "upsert" | "delete", payload?: unknown): Promise<Gift[]>;
+/** Textes d'un cadeau (français envoyé, portugais reçu). */
+export type GiftText = { title: string; description?: string; details?: string[] };
+
+/** API admin des cadeaux : list, upsert, delete, fetch (infos produit), translate (FR → PT), translate-missing. */
+export async function adminGifts(code: string, action: "list" | "upsert" | "delete" | "translate-missing", payload?: unknown): Promise<Gift[]>;
 export async function adminGifts(code: string, action: "fetch", payload: string): Promise<ProductInfo>;
-export async function adminGifts(code: string, action: string, payload?: unknown): Promise<Gift[] | ProductInfo> {
+export async function adminGifts(code: string, action: "translate", payload: GiftText): Promise<GiftText>;
+export async function adminGifts(code: string, action: string, payload?: unknown): Promise<Gift[] | ProductInfo | GiftText> {
   const res = await client.mutations.adminGifts({
     code,
     action,
