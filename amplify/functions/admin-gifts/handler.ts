@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { BatchWriteCommand, DeleteCommand, DynamoDBDocumentClient, PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, DynamoDBDocumentClient, PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { checkCode } from "../shared/code";
 import { fetchProduct } from "./fetch-product";
 import { translateGift } from "./translate";
@@ -61,7 +61,6 @@ async function scanAll() {
  * - list : tous les cadeaux
  * - upsert (payload = cadeau JSON) : ajoute ou modifie
  * - delete (payload = id) : supprime
- * - seed (payload = liste JSON) : remplit la base si elle est vide (import de la liste d'origine)
  * - fetch (payload = URL) : récupère titre, image, prix… depuis la page du produit
  * - translate (payload = { title, description, details } en français) : version portugaise (pt-PT)
  * - translate-missing : traduit et enregistre les cadeaux qui n'ont pas encore de version portugaise
@@ -83,16 +82,6 @@ export const handler = async (event: Args): Promise<string> => {
       if (!payload) throw new Error("id manquant");
       await db.send(new DeleteCommand({ TableName, Key: { id: payload } }));
       break;
-    case "seed": {
-      if ((await scanAll()).length) break; // déjà remplie : on ne touche à rien
-      const list = (JSON.parse(payload ?? "[]") as Record<string, unknown>[]).map((g, i) => sanitize({ ...g, order: i * 10 }));
-      for (let i = 0; i < list.length; i += 25) {
-        await db.send(
-          new BatchWriteCommand({ RequestItems: { [TableName!]: list.slice(i, i + 25).map((Item) => ({ PutRequest: { Item } })) } }),
-        );
-      }
-      break;
-    }
     case "fetch":
       return JSON.stringify(await fetchProduct(payload ?? ""));
     case "translate":

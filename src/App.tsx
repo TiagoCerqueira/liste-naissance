@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Dots } from "./components/Loader";
-import { giftText, gifts as initialGifts, type Gift } from "./gifts";
+import { giftText, type Gift } from "./gifts";
 import { dict, useLang, useT } from "./i18n";
 import { config } from "./config";
-import { AlreadyReserved, demoMode, listGifts, listReserved, reserve } from "./store";
+import { AlreadyReserved, listGifts, listReserved, reserve } from "./store";
 import { GiftCard } from "./components/GiftCard";
 import { OfferModal } from "./components/OfferModal";
 import { PronoModal } from "./components/PronoModal";
@@ -38,7 +38,7 @@ function useGifts() {
 
   const refresh = useCallback(async () => {
     try {
-      const [g, r] = await Promise.all([listGifts().catch(() => initialGifts), listReserved()]);
+      const [g, r] = await Promise.all([listGifts(), listReserved()]);
       setGifts(g);
       setReserved(new Set(r));
       setLoadError(false);
@@ -82,7 +82,6 @@ export default function App({ path }: { path: string }) {
 
   return (
     <div className="min-h-screen overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">
-      {demoMode && <div className="bg-taupe/90 px-4 py-1.5 text-center text-xs text-white">{t.demo}</div>}
       <SiteNav path={path} onProno={() => setProno(true)} />
 
       {path === "/liste" ? <ListPage {...data} onOffer={setSelected} /> : <HomePage onProno={() => setProno(true)} />}
@@ -99,16 +98,16 @@ function HomePage({ onProno }: { onProno: () => void }) {
   const days = config.dueDate ? daysUntil(config.dueDate) : null;
   return (
     <>
-      <header className="relative isolate overflow-hidden px-6 pb-12 pt-10 text-center sm:pb-16 sm:pt-16">
+      <header className="relative isolate overflow-hidden px-6 pb-16 pt-14 text-center sm:pt-20">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,#f6ecd9_0%,#fefaf2_60%)]" />
-        <Icon name="star" className="absolute left-[12%] top-20 h-6 w-6 animate-float text-gold/60" />
-        <Icon name="moon" className="absolute right-[14%] top-12 h-10 w-10 animate-float text-gold/70 [animation-delay:1.5s]" />
+        <Icon name="star" className="absolute left-[12%] top-24 h-6 w-6 animate-float text-gold/60" />
+        <Icon name="moon" className="absolute right-[14%] top-16 h-10 w-10 animate-float text-gold/70 [animation-delay:1.5s]" />
         <Icon name="cloud" className="absolute bottom-10 left-[8%] hidden h-14 w-14 animate-float text-gold/40 sm:block [animation-delay:3s]" />
 
-        <img src="/logo-dore.svg" alt="Sophie & Tiago" className="mx-auto h-20 w-20 animate-fade-up sm:h-28 sm:w-28" />
-        <p className="mt-5 animate-fade-up text-xs uppercase tracking-[0.45em] text-taupe [animation-delay:150ms]">{config.parents}</p>
+        <img src="/logo-dore.svg" alt="Sophie & Tiago" className="mx-auto h-24 w-24 animate-fade-up sm:h-28 sm:w-28" />
+        <p className="mt-6 animate-fade-up text-xs uppercase tracking-[0.45em] text-taupe [animation-delay:150ms]">{config.parents}</p>
         <h1 className="mt-2 animate-fade-up whitespace-nowrap font-script text-[clamp(2.5rem,12.5vw,3.75rem)] leading-tight text-gold sm:text-8xl [animation-delay:300ms]">{t.title}</h1>
-        <p className="mx-auto mt-4 max-w-xl animate-fade-up text-lg leading-relaxed text-ink/80 [animation-delay:450ms]">{t.intro}</p>
+        <p className="mx-auto mt-5 max-w-xl animate-fade-up text-lg leading-relaxed text-ink/80 [animation-delay:450ms]">{t.intro}</p>
         {days !== null && days > 0 && (
           <p className="mt-6 inline-block animate-fade-up rounded-full border border-gold/60 px-5 py-2 text-sm text-gold-dark [animation-delay:600ms]">
             {t.due(new Date(config.dueDate + "T00:00:00").toLocaleDateString(t.locale, { day: "numeric", month: "long", year: "numeric" }), days)}
@@ -168,7 +167,7 @@ function ListPage({ gifts, reserved, loading, loadError, refresh, onOffer }: Lis
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:pt-12">
+    <main className="mx-auto max-w-6xl px-5 pb-12 pt-14 sm:pt-16">
       <div className="text-center">
         <h1 className="font-script text-5xl text-gold-dark sm:text-6xl">{t.listTitle}</h1>
         <p className="mt-2 text-sm uppercase tracking-[0.3em] text-taupe">{loading ? t.loading : t.offeredCount(offered, gifts.length)}</p>
@@ -200,7 +199,7 @@ function ListPage({ gifts, reserved, loading, loadError, refresh, onOffer }: Lis
         </ol>
       </details>
 
-      <div id="cadeaux" className="sticky top-14 z-30 -mx-5 mt-6 scroll-mt-14 bg-cream/90 px-5 py-3 backdrop-blur">
+      <div id="cadeaux" className="sticky top-0 z-30 -mx-5 mt-6 scroll-mt-0 bg-cream/90 px-5 py-3 backdrop-blur">
         <div className="relative mx-auto mb-3 max-w-md">
           <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-taupe" />
           <input

@@ -41,7 +41,6 @@ const plural = (n: number, one: string, many: string) => (n > 1 ? many : one);
 export const dict = {
   fr: {
     locale: "fr-FR",
-    demo: "Mode démo : les réservations restent dans ce navigateur.",
     title: "Bébé arrive !",
     intro:
       "Notre famille s'agrandit et nous avons hâte de vous présenter notre petit trésor. Si vous souhaitez nous gâter, voici quelques idées qui nous feraient très plaisir.",
@@ -127,7 +126,7 @@ export const dict = {
     navList: "La liste",
     navProno: "Pronostic",
     homeListText: "Quelques idées de cadeaux qui nous feraient très plaisir, à réserver en un clic.",
-    homePronoText: "Fille ou garçon ? Quel jour ? Combien pèsera bébé ? Faites vos paris !",
+    homePronoText: "Fille ou garçon ? Quel jour, à quelle heure ? Combien pèsera bébé ? Faites vos paris !",
     searchPlaceholder: "Rechercher un cadeau…",
     searchClear: "Effacer la recherche",
     noResults: (q: string) => `Aucun cadeau ne correspond à « ${q} ».`,
@@ -135,7 +134,6 @@ export const dict = {
   },
   pt: {
     locale: "pt-PT",
-    demo: "Modo de demonstração: as reservas ficam neste navegador.",
     title: "Vem aí um bebé!",
     intro:
       "A nossa família está a crescer e mal podemos esperar para vos apresentar o nosso pequeno tesouro. Se nos quiserem mimar, aqui ficam algumas ideias que nos fariam muito felizes.",
@@ -217,7 +215,7 @@ export const dict = {
     navList: "A lista",
     navProno: "Palpite",
     homeListText: "Algumas ideias de presentes que nos fariam muito felizes, para reservar com um clique.",
-    homePronoText: "Menina ou menino? Que dia? Quanto vai pesar o bebé? Façam as vossas apostas!",
+    homePronoText: "Menina ou menino? Que dia, a que horas? Quanto vai pesar o bebé? Façam as vossas apostas!",
     searchPlaceholder: "Procurar um presente…",
     searchClear: "Apagar a pesquisa",
     noResults: (q: string) => `Nenhum presente corresponde a «${q}».`,
