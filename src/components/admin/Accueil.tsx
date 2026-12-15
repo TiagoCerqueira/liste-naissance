@@ -82,11 +82,21 @@ export function Accueil({ rows, gifts, pronos, settings }: Props) {
           <AdminLink key={i} to={n.to} className="flex items-center gap-3 border-t border-gold/20 p-4 text-sm first:border-t-0 hover:bg-white">
             <Icon name={n.icon} className="h-5 w-5 shrink-0 text-gold" />
             <span className="min-w-0 flex-1">{n.text}</span>
-            <span className="shrink-0 text-xs text-taupe">{new Date(n.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>
+            <span className="shrink-0 text-right text-xs text-taupe">{quand(n.at)}</span>
           </AdminLink>
         ))}
         {!news.length && <p className="p-6 text-center text-sm text-taupe">Rien de nouveau pour l'instant.</p>}
       </div>
     </>
   );
+}
+
+/** « 14 déc. · 21:07 », à l'heure de Paris quel que soit l'appareil. */
+function quand(at: string) {
+  if (!at) return "";
+  const d = new Date(at);
+  const tz = "Europe/Paris";
+  const jour = d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: tz });
+  const heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+  return `${jour} · ${heure}`;
 }
