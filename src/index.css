@@ -25,4 +25,7 @@
 
 html { scroll-behavior: smooth; }
 body { @apply bg-cream text-ink font-sans font-light antialiased; }
+/* Jamais de défilement latéral, même si un élément dépasse (iPhone compris). Sur <body> seulement :
+   il est reporté sur la fenêtre, ce qui garde la recherche collée en haut de la liste (sticky). */
+body { overflow-x: hidden; }
 ::selection { background: var(--color-gold); color: white; }
