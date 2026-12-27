@@ -2,10 +2,25 @@ import { useState, type FormEvent } from "react";
 import type { Gift } from "../gifts";
 import { euros } from "../format";
 import { adminGifts } from "../store";
+import { useScrollLock } from "../scrollLock";
 import { Icon } from "./Icon";
 
 const CATEGORIES = ["Balades", "Chambre", "Repas", "Sommeil", "Éveil", "Soins", "Bain", "Jeux", "Vêtements", "Divers"];
-const ICONS = ["gift", "stroller", "bed", "chair", "bottle", "monitor", "rocker", "cloud", "drop", "hand", "heart", "star", "moon"];
+const ICONS = [
+  { name: "gift", label: "Cadeau" },
+  { name: "stroller", label: "Poussette" },
+  { name: "bed", label: "Lit" },
+  { name: "chair", label: "Chaise haute" },
+  { name: "bottle", label: "Biberon" },
+  { name: "monitor", label: "Babyphone" },
+  { name: "rocker", label: "Transat" },
+  { name: "cloud", label: "Nuage" },
+  { name: "drop", label: "Goutte" },
+  { name: "hand", label: "Main" },
+  { name: "heart", label: "Cœur" },
+  { name: "star", label: "Étoile" },
+  { name: "moon", label: "Lune" },
+];
 
 type Draft = {
   id?: string;
@@ -45,10 +60,12 @@ const toDraft = (g?: Gift): Draft => ({
 
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
+// 16 px minimum (text-base) : en dessous, l'iPhone zoome tout seul quand on touche le champ.
 const input =
-  "mt-1 w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/30";
+  "mt-1 w-full rounded-xl border border-gold/50 bg-white px-3 py-2.5 text-base outline-none focus:border-gold focus:ring-2 focus:ring-gold/30";
 
 function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?: Gift; onClose: () => void; onSaved: (g: Gift[]) => void }) {
+  useScrollLock();
   const [d, setD] = useState<Draft>(toDraft(initial));
   const [busy, setBusy] = useState<"" | "fetch" | "translate" | "save">("");
   const [msg, setMsg] = useState("");
@@ -152,131 +169,137 @@ function GiftForm({ code, initial, onClose, onSaved }: { code: string; initial?:
   };
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
+    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh items-end justify-center overscroll-none bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
       <form
         onSubmit={save}
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border-t-4 border-gold bg-cream p-6 shadow-2xl sm:rounded-3xl sm:border-4 sm:border-gold/60"
+        className="relative flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-t-4 border-gold bg-cream shadow-2xl sm:max-h-full sm:rounded-3xl sm:border-4 sm:border-gold/60"
       >
-        <button type="button" onClick={onClose} aria-label="Fermer" className="absolute right-4 top-4 rounded-full p-2 text-taupe hover:bg-sand">
+        <button type="button" onClick={onClose} aria-label="Fermer" className="absolute right-4 top-4 z-10 rounded-full p-2 text-taupe hover:bg-sand">
           <Icon name="close" className="h-5 w-5" />
         </button>
-        <h2 className="font-script text-4xl text-gold-dark">{initial ? "Modifier le cadeau" : "Ajouter un cadeau"}</h2>
+        <h2 className="shrink-0 px-6 pb-2 pt-6 font-script text-4xl text-gold-dark">{initial ? "Modifier le cadeau" : "Ajouter un cadeau"}</h2>
 
-        <label className="mt-4 block">
-          <span className="text-sm font-medium">Lien du produit</span>
-          <div className="mt-1 flex gap-2">
-            <input required type="url" value={d.url} onChange={set("url")} placeholder="https://…" className={input + " mt-0"} />
-            <button
-              type="button"
-              onClick={fill}
-              disabled={busy !== ""}
-              className="shrink-0 rounded-xl bg-gold px-4 text-sm font-medium text-white hover:bg-gold-dark disabled:opacity-60"
-            >
-              {busy === "fetch" ? "Lecture…" : "Remplir depuis le lien"}
-            </button>
-          </div>
-        </label>
-        {msg && <p className="mt-2 text-sm text-gold-dark">{msg}</p>}
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_140px]">
-          <div className="space-y-3">
-            <label className="block">
-              <span className="text-sm font-medium">Titre</span>
-              <input required maxLength={150} value={d.title} onChange={set("title")} className={input} />
-            </label>
-            <label className="block">
-              <span className="text-sm font-medium">Description <span className="font-light text-taupe">(facultatif)</span></span>
-              <textarea rows={2} maxLength={500} value={d.description} onChange={set("description")} className={input} />
-            </label>
-          </div>
-          <div className="flex h-[140px] items-center justify-center overflow-hidden rounded-xl border border-gold/40 bg-white">
-            {d.image ? (
-              <img src={d.image} alt="" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2" />
-            ) : (
-              <Icon name={d.icon} className="h-14 w-14 text-gold" />
-            )}
-          </div>
-        </div>
-
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <label className="block">
-            <span className="text-sm font-medium">Prix (€)</span>
-            <input required inputMode="decimal" value={d.price} onChange={set("price")} className={input} />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium">Marchand</span>
-            <input value={d.merchant} onChange={set("merchant")} className={input} />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium">Catégorie</span>
-            <input list="categories" value={d.category} onChange={set("category")} className={input} />
-            <datalist id="categories">
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </label>
-        </div>
-
-        <label className="mt-3 block">
-          <span className="text-sm font-medium">Image (lien) <span className="font-light text-taupe">— sinon une icône s'affiche</span></span>
-          <input value={d.image} onChange={set("image")} placeholder="https://…jpg" className={input} />
-        </label>
-        <div className="mt-3">
-          <span className="text-sm font-medium">Icône de secours</span>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {ICONS.map((i) => (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
+          <label className="mt-2 block">
+            <span className="text-sm font-medium">Lien du produit</span>
+            <div className="mt-1 flex flex-col gap-2 sm:flex-row">
+              <input required type="url" value={d.url} onChange={set("url")} placeholder="https://…" className={input + " mt-0"} />
               <button
                 type="button"
-                key={i}
-                onClick={() => setD((x) => ({ ...x, icon: i }))}
-                className={`rounded-lg border p-1.5 ${d.icon === i ? "border-gold bg-gold text-white" : "border-gold/40 text-gold-dark hover:bg-sand"}`}
+                onClick={fill}
+                disabled={busy !== ""}
+                className="shrink-0 rounded-xl bg-gold px-4 py-2.5 text-sm font-medium text-white hover:bg-gold-dark disabled:opacity-60"
               >
-                <Icon name={i} className="h-5 w-5" />
+                {busy === "fetch" ? "Lecture…" : "Remplir depuis le lien"}
               </button>
-            ))}
+            </div>
+          </label>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_140px]">
+            <div className="space-y-3">
+              <label className="block">
+                <span className="text-sm font-medium">Titre</span>
+                <input required maxLength={150} value={d.title} onChange={set("title")} className={input} />
+              </label>
+              <label className="block">
+                <span className="text-sm font-medium">Description <span className="font-light text-taupe">(facultatif)</span></span>
+                <textarea rows={2} maxLength={500} value={d.description} onChange={set("description")} className={input} />
+              </label>
+            </div>
+            <div className="flex h-[140px] items-center justify-center overflow-hidden rounded-xl border border-gold/40 bg-white">
+              {d.image ? (
+                <img src={d.image} alt="" referrerPolicy="no-referrer" className="h-full w-full object-contain p-2" />
+              ) : (
+                <Icon name={d.icon} className="h-14 w-14 text-gold" />
+              )}
+            </div>
           </div>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <label className="block">
+              <span className="text-sm font-medium">Prix (€)</span>
+              <input required inputMode="decimal" value={d.price} onChange={set("price")} className={input} />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">Marchand</span>
+              <input value={d.merchant} onChange={set("merchant")} className={input} />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">Catégorie</span>
+              <input list="categories" value={d.category} onChange={set("category")} className={input} />
+              <datalist id="categories">
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </label>
+          </div>
+
+          <label className="mt-3 block">
+            <span className="text-sm font-medium">Image (lien) <span className="font-light text-taupe">— sinon une icône s'affiche</span></span>
+            <input value={d.image} onChange={set("image")} placeholder="https://…jpg" className={input} />
+          </label>
+          <div className="mt-3">
+            <span className="text-sm font-medium">Icône de secours</span>
+            <div className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+              {ICONS.map((i) => (
+                <button
+                  type="button"
+                  key={i.name}
+                  onClick={() => setD((x) => ({ ...x, icon: i.name }))}
+                  aria-pressed={d.icon === i.name}
+                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-sm ${d.icon === i.name ? "border-gold bg-gold text-white" : "border-gold/40 text-gold-dark hover:bg-sand"}`}
+                >
+                  <Icon name={i.name} className="h-5 w-5 shrink-0" /> {i.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="mt-3 block">
+            <span className="text-sm font-medium">Détails <span className="font-light text-taupe">(une ligne par détail, facultatif)</span></span>
+            <textarea rows={2} value={d.details} onChange={set("details")} className={input} />
+          </label>
+
+          <details className="mt-4 rounded-xl border border-gold/30 bg-white/60 p-3" open={Boolean(d.ptTitle)}>
+            <summary className="cursor-pointer text-sm font-medium">🇵🇹 Version portugaise <span className="font-light text-taupe">(traduite automatiquement, modifiable)</span></summary>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={translateNow}
+                disabled={busy !== ""}
+                className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand disabled:opacity-60"
+              >
+                {busy === "translate" ? "Traduction…" : d.ptTitle ? "Retraduire depuis le français" : "Traduire depuis le français"}
+              </button>
+              <span className="text-xs text-taupe">Faite aussi à l'enregistrement si le français a changé.</span>
+            </div>
+            <label className="mt-2 block">
+              <span className="text-sm">Título</span>
+              <input value={d.ptTitle} onChange={set("ptTitle")} className={input} />
+            </label>
+            <label className="mt-2 block">
+              <span className="text-sm">Descrição</span>
+              <textarea rows={2} value={d.ptDescription} onChange={set("ptDescription")} className={input} />
+            </label>
+            <label className="mt-2 block">
+              <span className="text-sm">Detalhes (uma linha por detalhe)</span>
+              <textarea rows={2} value={d.ptDetails} onChange={set("ptDetails")} className={input} />
+            </label>
+          </details>
         </div>
-        <label className="mt-3 block">
-          <span className="text-sm font-medium">Détails <span className="font-light text-taupe">(une ligne par détail, facultatif)</span></span>
-          <textarea rows={2} value={d.details} onChange={set("details")} className={input} />
-        </label>
 
-        <details className="mt-4 rounded-xl border border-gold/30 bg-white/60 p-3" open={Boolean(d.ptTitle)}>
-          <summary className="cursor-pointer text-sm font-medium">🇵🇹 Version portugaise <span className="font-light text-taupe">(traduite automatiquement, modifiable)</span></summary>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={translateNow}
-              disabled={busy !== ""}
-              className="rounded-full border border-gold/60 px-3 py-1 text-xs text-gold-dark hover:bg-sand disabled:opacity-60"
-            >
-              {busy === "translate" ? "Traduction…" : d.ptTitle ? "Retraduire depuis le français" : "Traduire depuis le français"}
+        {/* Toujours visible en bas de l'écran, seul le contenu au-dessus défile. */}
+        <div className="shrink-0 border-t border-gold/30 px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+          {msg && <p role="status" className="mb-3 text-sm text-gold-dark">{msg}</p>}
+          <div className="flex gap-3">
+            <button disabled={busy !== ""} className="flex-1 rounded-full bg-gold px-5 py-3 text-sm font-medium uppercase tracking-[0.2em] text-white hover:bg-gold-dark disabled:opacity-60">
+              {busy === "save" ? "Enregistrement…" : "Enregistrer"}
             </button>
-            <span className="text-xs text-taupe">Faite aussi à l'enregistrement si le français a changé.</span>
+            <button type="button" onClick={onClose} className="rounded-full border border-taupe/40 px-5 py-3 text-sm text-taupe">
+              Annuler
+            </button>
           </div>
-          <label className="mt-2 block">
-            <span className="text-sm">Título</span>
-            <input value={d.ptTitle} onChange={set("ptTitle")} className={input} />
-          </label>
-          <label className="mt-2 block">
-            <span className="text-sm">Descrição</span>
-            <textarea rows={2} value={d.ptDescription} onChange={set("ptDescription")} className={input} />
-          </label>
-          <label className="mt-2 block">
-            <span className="text-sm">Detalhes (uma linha por detalhe)</span>
-            <textarea rows={2} value={d.ptDetails} onChange={set("ptDetails")} className={input} />
-          </label>
-        </details>
-
-        <div className="mt-5 flex gap-3">
-          <button disabled={busy !== ""} className="flex-1 rounded-full bg-gold px-5 py-3 text-sm font-medium uppercase tracking-[0.2em] text-white hover:bg-gold-dark disabled:opacity-60">
-            {busy === "save" ? "Enregistrement…" : "Enregistrer"}
-          </button>
-          <button type="button" onClick={onClose} className="rounded-full border border-taupe/40 px-5 py-3 text-sm text-taupe">
-            Annuler
-          </button>
         </div>
       </form>
     </div>
